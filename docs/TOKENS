@@ -61,6 +61,7 @@ break break
 catch catch
 const const
 defer defer
+tuple tuple
 export export
 import import
 return return

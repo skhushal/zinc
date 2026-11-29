@@ -71,8 +71,9 @@ static znstatus_t alloc_linebuf(line_vec_t* vec) {
 int main(int argc, char** argv) {
   if (argc < 2) return 1;
 
-  znstatus_t status = ZNS_OK;
-  status = zn_parse_args((u32)argc, (u8**)argv);
+  znargs_t args = {0};
+  znstatus_t status = zn_parse_args((u32)argc, (u8**)argv, &args);
+
   if (status == ZNS_EXIT) return 0;
 
   usize_t len = 0;
@@ -102,12 +103,12 @@ int main(int argc, char** argv) {
   status = lex(&lx, &tbuf);
   if (status) goto cleanup;
 
-  if (status == ZNS_OK) lex_dump(stdout, &lx, &tbuf);
+  if (args.tokens) lex_dump(stdout, &lx, &tbuf);
 
-cleanup:
-  free(lx.line.data);
-  free(tbuf.data);
-  free(buf);
+  cleanup:
+    free(lx.line.data);
+    free(tbuf.data);
+    free(buf);
 
   return (int)status;
 }

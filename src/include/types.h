@@ -21,11 +21,24 @@ typedef double f64;
 typedef ptrdiff_t isize_t;
 typedef size_t usize_t;
 
-// zn defaults
-enum : u32 {
-  ZND_TOKBUF_CAPACITY = 128,
-  ZND_NLBUF_CAPACITY = 64,
-};
+typedef struct string_t {
+  u8* data;
+  usize_t len;
+  usize_t cap;
+} string_t;
+
+typedef struct wstring_t {
+  u32* data;
+  usize_t len;
+  usize_t cap;
+} wstring_t;
+
+// zn valid arguments
+typedef struct znargs_t {
+  bool help;
+  bool tokens;
+  bool version;
+} znargs_t;
 
 // zn status code
 typedef enum znstatus_t : u32 {
@@ -38,5 +51,11 @@ typedef enum znstatus_t : u32 {
   ZNS_LEX_ERR,
   ZNS_MULTI_FILE_ERR,
 } znstatus_t;
+
+// zn defaults
+enum : u32 {
+  ZND_TOKBUF_CAPACITY = 128,
+  ZND_NLBUF_CAPACITY = 64,
+};
 
 #endif

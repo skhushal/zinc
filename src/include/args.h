@@ -3,6 +3,6 @@
 
 #include "types.h"
 
-znstatus_t zn_parse_args(u32 argc, u8** argv);
+znstatus_t zn_parse_args(u32 argc, u8** argv, znargs_t* args);
 
 #endif

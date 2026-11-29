@@ -27,40 +27,43 @@ static inline bool is_digit(u8 c, u8 base) {
 static inline bool is_alpha(u8 c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
 static inline bool is_alnum(u8 c) { return is_alpha(c) || is_digit(c, 10); }
 static inline bool is_delimiter(u8 c) {
-  return (c == '(' || c == ')' || c == '[' || c == ']' || c == '{' || c == '}' || c == ',' ||
-          c == ':' || c == ';');
+  return c > TOK_DELIM_BEGIN && c < TOK_DELIM_END;
 }
 static inline bool is_operator_start(u8 c) {
   return (c == '~' || c == '@' || c == '+' || c == '*' || c == '/' || c == '%' || c == '^' ||
           c == '=' || c == '!' || c == '?' || c == '-' || c == '&' || c == '|' || c == '<' ||
           c == '>' || c == '.');
 }
+
 static bool is_integer(const u8* start, u16 len, u8 base) {
+  if (start == NULL) return false;
   if (len == 0) return false;
+  if (base != 2 && base != 8 && base != 10 && base != 16) return false;
   if (start[0] == '_' || start[len - 1] == '_') return false;
 
-  u16 i = 0;
+  u16 offset = 0;
 
   if (base != 10) {
-    if (len < 3 || start[0] != '0') return false;
+    if (len < 3) return false;
+    if (start[0] != '0') return false;
 
     u8 prefix = to_lower(start[1]);
-    if ((base == 2 && prefix != 'b') || (base == 8 && prefix != 'o') ||
-        (base == 16 && prefix != 'x')) {
-      return false;
-    }
 
-    i = 2;
-    if (start[i] == '_') return false;
+    if ((base == 2 && prefix != 'b') ||
+        (base == 8 && prefix != 'o') ||
+        (base == 16 && prefix != 'x')) {
+        return false;
+    }
+    offset = 2;
   }
 
   bool prev_was_separator = false;
 
-  for (; i < len; ++i) {
+  for (u16 i = offset; i < len; ++i) {
     if (start[i] == '_') {
-      if (prev_was_separator) return false;
-      prev_was_separator = true;
-      continue;
+        if (prev_was_separator) return false;
+        prev_was_separator = true;
+        continue;
     }
 
     prev_was_separator = false;
@@ -68,7 +71,7 @@ static bool is_integer(const u8* start, u16 len, u8 base) {
     if (!is_digit(start[i], base)) return false;
   }
 
-  return true;
+  return !prev_was_separator && offset < len;
 }
 
 static inline bool is_at_end(const lexer_t* lx) { return lx->cursor >= lx->end; }
@@ -422,6 +425,7 @@ static tokentype_t match_keyword_or_identifier(const u8* text, u16 len) {
       {"catch", TOK_CATCH},
       {"const", TOK_CONST},
       {"defer", TOK_DEFER},
+      {"tuple", TOK_TUPLE},
       {"import", TOK_IMPORT},
       {"return", TOK_RETURN},
       {"sizeof", TOK_SIZEOF},

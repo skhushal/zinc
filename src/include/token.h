@@ -69,6 +69,7 @@
   T(CATCH, "catch", "catch")          \
   T(CONST, "const", "const")          \
   T(DEFER, "defer", "defer")          \
+  T(TUPLE, "tuple", "tuple")          \
   T(EXPORT, "export", "export")       \
   T(IMPORT, "import", "import")       \
   T(RETURN, "return", "return")       \
