@@ -14,6 +14,11 @@ CFLAGS="
 -Wsign-conversion
 -Wshadow
 -Wformat=2
+-Wformat-overflow
+-Wformat-truncation
+-Wformat-signedness
+-Wformat-security
+-Wformat-nonliteral
 -Wundef
 -Wswitch-enum
 -Wstrict-prototypes
