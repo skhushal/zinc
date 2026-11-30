@@ -129,7 +129,11 @@ esac
 BUILD_NAME=${2:-$TARGET}
 
 set -- \
-src/*.c
+./src/args.c \
+./src/lexer.c \
+./src/main.c \
+./src/token.c \
+./src/util.c
 
 GIT_HASH=$(git diff --quiet && git diff --cached --quiet && git rev-parse --short HEAD || echo "localbuild")
 BUILD_DATE=$(date -I)

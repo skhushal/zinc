@@ -2,8 +2,8 @@
 #include <stdlib.h>
 
 #include "include/args.h"
-#include "include/lexer.h"
 #include "include/token.h"
+#include "include/lexer.h"
 #include "include/types.h"
 
 static znstatus_t read_file(const u8* filepath, u8** buf, usize_t* b_size) {
@@ -79,18 +79,18 @@ int main(int argc, char** argv) {
   usize_t len = 0;
   u8* buf = 0;
 
+  const char* file = (const char*)args.filepath;
+  status = read_file((const u8*)file, &buf, &len);
+  if (status) goto cleanup;
+
   tokenbuf_t tbuf = {0};
   lexer_t lx = {0};
-
-  const u8* file = (const u8*)argv[argc - 1];
-  status = read_file(file, &buf, &len);
-  if (status) goto cleanup;
 
   lx = (lexer_t){
       .start = buf,
       .cursor = buf,
       .end = buf + len,
-      .filepath = file,
+      .filepath = (const u8*)file,
       .line = {0},
   };
 

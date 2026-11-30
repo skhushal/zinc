@@ -12,7 +12,7 @@ typedef struct line_vec_t {
   u32 cap;
 } line_vec_t;
 
-// lexer_t { start, cursor, end, filepath: const *u8; line: { data: *u32; len, cap: u32; } }
+// lexer_t { start: const *u8, cursor: const *u8, end: const *u8, filepath: const *u8, line: { data: *u32; len: u32, cap: u32 } }
 typedef struct lexer_t {
   const u8* start;
   const u8* cursor;

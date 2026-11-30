@@ -127,7 +127,7 @@ typedef enum tokentype_t : u8 {
   TOK_IDENTIFIER,
   TOK_META_END,
 
-#define T(name, lcase, lexeme) TOK_##name,
+  #define T(name, lcase, lexeme) TOK_##name,
   TOK_OPR_BEGIN,
   TOK_OPR_LIST(T) TOK_OPR_END,
 
@@ -145,7 +145,7 @@ typedef enum tokentype_t : u8 {
 
   TOK_LIT_BEGIN,
   TOK_LIT_LIST(T) TOK_LIT_END,
-#undef T
+  #undef T
 } tokentype_t;
 
 // enum tokenflag_t { ... }
@@ -155,7 +155,7 @@ typedef enum tokenflag_t : u8 {
   TOK_FLAG_INVALID = 1 << 1,
 } tokenflag_t;
 
-// token_t { offset: u32; len: u16; type: tokentype_t; flag: tokenflag_t; }
+// token_t { offset: u32, len: u16, type: tokentype_t, flag: tokenflag_t }
 typedef struct token_t {
   u32 offset;
   u16 len;
@@ -163,7 +163,7 @@ typedef struct token_t {
   tokenflag_t flag;
 } token_t;
 
-// tokenbuf_t { data: *token_t; len, cap: u32; }
+// tokenbuf_t { data: *token_t, len: u32, cap: u32 }
 typedef struct tokenbuf_t {
   token_t* data;
   u32 len;

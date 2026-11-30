@@ -25,10 +25,8 @@ The `build.sh` script provides commands for building zinc in debug and release c
 ```bash
 # Build
 ./scripts/build.sh release
-# Display help message
+# Display help message (and usage information)
 ./zinc -h
-# Run built-binary on a source file
-./zinc path/to/file.zn
 ```
 
 > Premature optimization IS the root of all evil.

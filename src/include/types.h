@@ -21,12 +21,14 @@ typedef double f64;
 typedef ptrdiff_t isize_t;
 typedef size_t usize_t;
 
+// string_t { data: *u8, len: usize_t, cap: usize_t }
 typedef struct string_t {
   u8* data;
   usize_t len;
   usize_t cap;
 } string_t;
 
+// wstring_t { data: *u32, len: usize_t, cap: usize_t }
 typedef struct wstring_t {
   u32* data;
   usize_t len;
@@ -38,6 +40,7 @@ typedef struct znargs_t {
   bool help;
   bool tokens;
   bool version;
+  const u8* filepath;
 } znargs_t;
 
 // zn status code
