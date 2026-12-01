@@ -1,9 +1,8 @@
-#include <stdint.h>
-#include <stdbool.h>
-#include <stdio.h>
-
 #include "include/types.h"
 #include "include/util.h"
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
 
 /*
 integer       = decimal | binary | octal | hexadecimal;
@@ -12,8 +11,9 @@ integer       = decimal | binary | octal | hexadecimal;
   octal       = "0o" | "0O" , 0-7 , { [ "_" ] , 0-7 };
   hexadecimal = "0x" | "0X" , 0-9|a-f|A-F , { [ "_" ] , 0-9|a-f|A-F };
 */
-void test_integer(){
-  #define INT_TEST_ENTRY(d, b, e) { .data = (const u8*)d, .base = b, .expected = e }
+void test_integer() {
+#define INT_TEST_ENTRY(d, b, e)                                                                    \
+  { .data = (const u8*)d, .base = b, .expected = e }
   static const struct {
     const u8* data;
     const u8 base;
@@ -456,35 +456,32 @@ void test_integer(){
       INT_TEST_ENTRY("1", 100, false),
       INT_TEST_ENTRY("1", 255, false),
   };
-  #undef INT_TEST_ENTRY
+#undef INT_TEST_ENTRY
 
   usize_t passed = 0;
   usize_t failed = 0;
 
-  for (usize_t i = 0; i < (sizeof(tests)/sizeof(tests[0])); i++) {
+  for(usize_t i = 0; i < (sizeof(tests) / sizeof(tests[0])); i++) {
     const u8* data = tests[i].data;
     const u8 base = tests[i].base;
     const u16 len = zn_cstring_len(data);
     bool result = is_integer(data, len, base);
 
-    if (result == tests[i].expected) {
+    if(result == tests[i].expected) {
       passed++;
     } else {
       failed++;
 
-    printf(
-      "[FAIL] { \"data\": \"%s\", \"base\": \"%d\", \"expected\": \"%s\", \"got\": \"%s\" }\n",
-      tests[i].data,
-      tests[i].base,
-      tests[i].expected ? "true" : "false",
-      result ? "true" : "false"
-    );
+      printf(
+          "[FAIL] { \"data\": \"%s\", \"base\": \"%d\", \"expected\": \"%s\", \"got\": \"%s\" }\n",
+          tests[i].data, tests[i].base, tests[i].expected ? "true" : "false",
+          result ? "true" : "false");
     }
   }
   printf("test_integer: %zu passed, %zu failed, %zu total\n", passed, failed, passed + failed);
 }
 
 int main() {
-    test_integer();
-    return 0;
+  test_integer();
+  return 0;
 }

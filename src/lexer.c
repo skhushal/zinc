@@ -1,22 +1,27 @@
+#include "include/lexer.h"
+#include "include/util.h"
 #include <assert.h>
 #include <stdlib.h>
 
-#include "include/lexer.h"
-#include "include/util.h"
-
-static inline bool is_cursor_at_end(const lexer_t* lx) { return lx->cursor >= lx->end; }
-static inline u8 peek(const lexer_t* lx) { return is_cursor_at_end(lx) ? '\0' : *(lx->cursor); }
-static inline u8 peek_next(const lexer_t* lx) {
-    return lx->end - lx->cursor >= 2 ? lx->cursor[1] : '\0';
+static inline bool is_cursor_at_end(const lexer_t* lx) {
+  return lx->cursor >= lx->end;
 }
-static inline u8 advance(lexer_t* lx) { return is_cursor_at_end(lx) ? '\0' : *(lx->cursor++); }
+static inline u8 peek(const lexer_t* lx) {
+  return is_cursor_at_end(lx) ? '\0' : *(lx->cursor);
+}
+static inline u8 peek_next(const lexer_t* lx) {
+  return lx->end - lx->cursor >= 2 ? lx->cursor[1] : '\0';
+}
+static inline u8 advance(lexer_t* lx) {
+  return is_cursor_at_end(lx) ? '\0' : *(lx->cursor++);
+}
 
 static znstatus_t push_token(tokenbuf_t* tbuf, token_t tok) {
-  if (tbuf->len >= tbuf->cap) {
+  if(tbuf->len >= tbuf->cap) {
     u32 new_cap = tbuf->cap ? tbuf->cap * 2 : ZND_TOKBUF_CAPACITY;
     token_t* tmp = realloc(tbuf->data, new_cap * sizeof(*tmp));
 
-    if (!tmp) return ZNS_ALLOC_ERR;
+    if(!tmp) return ZNS_ALLOC_ERR;
 
     tbuf->data = tmp;
     tbuf->cap = new_cap;
@@ -30,14 +35,17 @@ static znstatus_t push_token(tokenbuf_t* tbuf, token_t tok) {
 static znstatus_t push_delimiter(u8 c, tokenbuf_t* tbuf, u32 offset) {
   tokentype_t tt;
 
-  #define T(name, lcase, lexeme) \
-    if (c == (u8)lexeme[0]) { tt = TOK_##name; goto found; }
-    TOK_DELIM_LIST(T)
-  #undef T
+#define T(name, lcase, lexeme)                                                                     \
+  if(c == (u8)lexeme[0]) {                                                                         \
+    tt = TOK_##name;                                                                               \
+    goto found;                                                                                    \
+  }
+  TOK_DELIM_LIST(T)
+#undef T
 
   return ZNS_OK;
 
-  found:
+found:
   return push_token(tbuf, (token_t){offset, 1, tt, TOK_FLAG_NONE});
 }
 
@@ -45,236 +53,236 @@ static znstatus_t push_operator(u8 c, lexer_t* lx, tokenbuf_t* tbuf, u32 offset)
   tokentype_t stt;
   u16 len = 1;
 
-  switch (c) {
-    case '~': {
-      stt = TOK_TILDE;
-      break;
+  switch(c) {
+  case '~': {
+    stt = TOK_TILDE;
+    break;
+  }
+  case '@': {
+    stt = TOK_AT;
+    break;
+  }
+  case '+': {
+    if(peek(lx) == '=') {
+      advance(lx);
+      stt = TOK_ADD_ASSIGN;
+      len = 2;
+    } else {
+      stt = TOK_PLUS;
     }
-    case '@': {
-      stt = TOK_AT;
-      break;
+    break;
+  }
+  case '*': {
+    if(peek(lx) == '=') {
+      advance(lx);
+      stt = TOK_MUL_ASSIGN;
+      len = 2;
+    } else {
+      stt = TOK_ASTERISK;
     }
-    case '+': {
-      if (peek(lx) == '=') {
+    break;
+  }
+  case '/': {
+    if(peek(lx) == '=') {
+      advance(lx);
+      stt = TOK_DIV_ASSIGN;
+      len = 2;
+    } else {
+      stt = TOK_SLASH;
+    }
+    break;
+  }
+  case '%': {
+    if(peek(lx) == '=') {
+      advance(lx);
+      stt = TOK_MOD_ASSIGN;
+      len = 2;
+    } else {
+      stt = TOK_PERCENT;
+    }
+    break;
+  }
+  case '^': {
+    if(peek(lx) == '=') {
+      advance(lx);
+      stt = TOK_XOR_ASSIGN;
+      len = 2;
+    } else {
+      stt = TOK_CARET;
+    }
+    break;
+  }
+  case '=': {
+    if(peek(lx) == '=') {
+      advance(lx);
+      stt = TOK_EQ;
+      len = 2;
+    } else if(peek(lx) == '>') {
+      advance(lx);
+      stt = TOK_FARROW;
+      len = 2;
+    } else {
+      stt = TOK_ASSIGN;
+    }
+    break;
+  }
+  case '!': {
+    if(peek(lx) == '=') {
+      advance(lx);
+      stt = TOK_NEQ;
+      len = 2;
+    } else {
+      stt = TOK_BANG;
+    }
+    break;
+  }
+  case '-': {
+    if(peek(lx) == '=') {
+      advance(lx);
+      stt = TOK_SUB_ASSIGN;
+      len = 2;
+    } else if(peek(lx) == '>') {
+      advance(lx);
+      stt = TOK_ARROW;
+      len = 2;
+    } else {
+      stt = TOK_MINUS;
+    }
+    break;
+  }
+  case '?': {
+    if(peek(lx) == '?') {
+      advance(lx);
+      if(peek(lx) == '=') {
         advance(lx);
-        stt = TOK_ADD_ASSIGN;
-        len = 2;
+        stt = TOK_NIL_COALESCE_ASSIGN;
+        len = 3;
       } else {
-        stt = TOK_PLUS;
-      }
-      break;
-    }
-    case '*': {
-      if (peek(lx) == '=') {
-        advance(lx);
-        stt = TOK_MUL_ASSIGN;
+        stt = TOK_NIL_COALESCE;
         len = 2;
+      }
+    } else if(peek(lx) == '.') {
+      advance(lx);
+      stt = TOK_QUESTION_DOT;
+      len = 2;
+    } else {
+      stt = TOK_QUESTION;
+    }
+    break;
+  }
+  case '&': {
+    if(peek(lx) == '&') {
+      advance(lx);
+      if(peek(lx) == '=') {
+        advance(lx);
+        stt = TOK_LOGICAL_AND_ASSIGN;
+        len = 3;
       } else {
-        stt = TOK_ASTERISK;
-      }
-      break;
-    }
-    case '/': {
-      if (peek(lx) == '=') {
-        advance(lx);
-        stt = TOK_DIV_ASSIGN;
+        stt = TOK_LOGICAL_AND;
         len = 2;
+      }
+    } else if(peek(lx) == '=') {
+      advance(lx);
+      stt = TOK_AND_ASSIGN;
+      len = 2;
+    } else {
+      stt = TOK_AMPERSAND;
+    }
+    break;
+  }
+  case '|': {
+    if(peek(lx) == '|') {
+      advance(lx);
+      if(peek(lx) == '=') {
+        advance(lx);
+        stt = TOK_LOGICAL_OR_ASSIGN;
+        len = 3;
       } else {
-        stt = TOK_SLASH;
-      }
-      break;
-    }
-    case '%': {
-      if (peek(lx) == '=') {
-        advance(lx);
-        stt = TOK_MOD_ASSIGN;
+        stt = TOK_LOGICAL_OR;
         len = 2;
+      }
+    } else if(peek(lx) == '=') {
+      advance(lx);
+      stt = TOK_OR_ASSIGN;
+      len = 2;
+    } else {
+      stt = TOK_PIPE;
+    }
+    break;
+  }
+  case '<': {
+    if(peek(lx) == '<') {
+      advance(lx);
+      if(peek(lx) == '=') {
+        advance(lx);
+        stt = TOK_LSHIFT_ASSIGN;
+        len = 3;
       } else {
-        stt = TOK_PERCENT;
-      }
-      break;
-    }
-    case '^': {
-      if (peek(lx) == '=') {
-        advance(lx);
-        stt = TOK_XOR_ASSIGN;
+        stt = TOK_LSHIFT;
         len = 2;
+      }
+    } else if(peek(lx) == '=') {
+      advance(lx);
+      if(peek(lx) == '>') {
+        advance(lx);
+        stt = TOK_SPACESHIP;
+        len = 3;
       } else {
-        stt = TOK_CARET;
+        stt = TOK_LTE;
+        len = 2;
       }
-      break;
+    } else {
+      stt = TOK_LT;
     }
-    case '=': {
-      if (peek(lx) == '=') {
+    break;
+  }
+  case '>': {
+    if(peek(lx) == '>') {
+      advance(lx);
+      if(peek(lx) == '=') {
         advance(lx);
-        stt = TOK_EQ;
-        len = 2;
-      } else if (peek(lx) == '>') {
-        advance(lx);
-        stt = TOK_FARROW;
-        len = 2;
+        stt = TOK_RSHIFT_ASSIGN;
+        len = 3;
       } else {
-        stt = TOK_ASSIGN;
-      }
-      break;
-    }
-    case '!': {
-      if (peek(lx) == '=') {
-        advance(lx);
-        stt = TOK_NEQ;
+        stt = TOK_RSHIFT;
         len = 2;
-      } else {
-        stt = TOK_BANG;
       }
-      break;
+    } else if(peek(lx) == '=') {
+      advance(lx);
+      stt = TOK_GTE;
+      len = 2;
+    } else {
+      stt = TOK_GT;
     }
-    case '-': {
-      if (peek(lx) == '=') {
+    break;
+  }
+  case '.': {
+    if(peek(lx) == '.') {
+      advance(lx);
+      if(peek(lx) == '.') {
         advance(lx);
-        stt = TOK_SUB_ASSIGN;
+        stt = TOK_ELLIPSIS;
+        len = 3;
+      } else if(peek(lx) == '=') {
+        advance(lx);
+        stt = TOK_INCLUSIVE_RANGE;
+        len = 3;
+      } else {
+        stt = TOK_RANGE;
         len = 2;
-      } else if (peek(lx) == '>') {
-        advance(lx);
-        stt = TOK_ARROW;
-        len = 2;
-      } else {
-        stt = TOK_MINUS;
       }
-      break;
+    } else if(peek(lx) == '*') {
+      advance(lx);
+      stt = TOK_DEREF;
+      len = 2;
+    } else {
+      stt = TOK_DOT;
     }
-    case '?': {
-      if (peek(lx) == '?') {
-        advance(lx);
-        if (peek(lx) == '=') {
-          advance(lx);
-          stt = TOK_NIL_COALESCE_ASSIGN;
-          len = 3;
-        } else {
-          stt = TOK_NIL_COALESCE;
-          len = 2;
-        }
-      } else if (peek(lx) == '.') {
-        advance(lx);
-        stt = TOK_QUESTION_DOT;
-        len = 2;
-      } else {
-        stt = TOK_QUESTION;
-      }
-      break;
-    }
-    case '&': {
-      if (peek(lx) == '&') {
-        advance(lx);
-        if (peek(lx) == '=') {
-          advance(lx);
-          stt = TOK_LOGICAL_AND_ASSIGN;
-          len = 3;
-        } else {
-          stt = TOK_LOGICAL_AND;
-          len = 2;
-        }
-      } else if (peek(lx) == '=') {
-        advance(lx);
-        stt = TOK_AND_ASSIGN;
-        len = 2;
-      } else {
-        stt = TOK_AMPERSAND;
-      }
-      break;
-    }
-    case '|': {
-      if (peek(lx) == '|') {
-        advance(lx);
-        if (peek(lx) == '=') {
-          advance(lx);
-          stt = TOK_LOGICAL_OR_ASSIGN;
-          len = 3;
-        } else {
-          stt = TOK_LOGICAL_OR;
-          len = 2;
-        }
-      } else if (peek(lx) == '=') {
-        advance(lx);
-        stt = TOK_OR_ASSIGN;
-        len = 2;
-      } else {
-        stt = TOK_PIPE;
-      }
-      break;
-    }
-    case '<': {
-      if (peek(lx) == '<') {
-        advance(lx);
-        if (peek(lx) == '=') {
-          advance(lx);
-          stt = TOK_LSHIFT_ASSIGN;
-          len = 3;
-        } else {
-          stt = TOK_LSHIFT;
-          len = 2;
-        }
-      } else if (peek(lx) == '=') {
-        advance(lx);
-        if (peek(lx) == '>') {
-          advance(lx);
-          stt = TOK_SPACESHIP;
-          len = 3;
-        } else {
-          stt = TOK_LTE;
-          len = 2;
-        }
-      } else {
-        stt = TOK_LT;
-      }
-      break;
-    }
-    case '>': {
-      if (peek(lx) == '>') {
-        advance(lx);
-        if (peek(lx) == '=') {
-          advance(lx);
-          stt = TOK_RSHIFT_ASSIGN;
-          len = 3;
-        } else {
-          stt = TOK_RSHIFT;
-          len = 2;
-        }
-      } else if (peek(lx) == '=') {
-        advance(lx);
-        stt = TOK_GTE;
-        len = 2;
-      } else {
-        stt = TOK_GT;
-      }
-      break;
-    }
-    case '.': {
-      if (peek(lx) == '.') {
-        advance(lx);
-        if (peek(lx) == '.') {
-          advance(lx);
-          stt = TOK_ELLIPSIS;
-          len = 3;
-        } else if (peek(lx) == '=') {
-          advance(lx);
-          stt = TOK_INCLUSIVE_RANGE;
-          len = 3;
-        } else {
-          stt = TOK_RANGE;
-          len = 2;
-        }
-      } else if (peek(lx) == '*') {
-        advance(lx);
-        stt = TOK_DEREF;
-        len = 2;
-      } else {
-        stt = TOK_DOT;
-      }
-      break;
-    }
-    default: {
-      return ZNS_OK;
-    }
+    break;
+  }
+  default: {
+    return ZNS_OK;
+  }
   }
   return push_token(tbuf, (token_t){offset, len, stt, 0});
 }
@@ -282,11 +290,11 @@ static znstatus_t push_operator(u8 c, lexer_t* lx, tokenbuf_t* tbuf, u32 offset)
 static znstatus_t push_nl_offset(lexer_t* lx, u32 offset) {
   line_vec_t* vec = &lx->line;
 
-  if (vec->len >= vec->cap) {
+  if(vec->len >= vec->cap) {
     u32 new_cap = vec->cap ? vec->cap * 2 : ZND_NLBUF_CAPACITY;
     u32* tmp = realloc(vec->data, new_cap * sizeof(*tmp));
 
-    if (!tmp) return ZNS_ALLOC_ERR;
+    if(!tmp) return ZNS_ALLOC_ERR;
 
     vec->data = tmp;
     vec->cap = new_cap;
@@ -355,18 +363,18 @@ static tokentype_t match_keyword_or_identifier(const u8* text, u16 len) {
   };
 
   u32 kwd_count = sizeof(keywords) / sizeof(keywords[0]);
-  for (u32 i = 0; i < kwd_count; ++i) {
+  for(u32 i = 0; i < kwd_count; ++i) {
     u16 klen = 0;
-    while (keywords[i].kwd[klen]) klen++;
-    if (klen == len) {
+    while(keywords[i].kwd[klen]) klen++;
+    if(klen == len) {
       bool match = true;
-      for (u16 j = 0; j < len; ++j) {
-        if (text[j] != (u8)keywords[i].kwd[j]) {
+      for(u16 j = 0; j < len; ++j) {
+        if(text[j] != (u8)keywords[i].kwd[j]) {
           match = false;
           break;
         }
       }
-      if (match) return keywords[i].type;
+      if(match) return keywords[i].type;
     }
   }
 
@@ -374,14 +382,14 @@ static tokentype_t match_keyword_or_identifier(const u8* text, u16 len) {
 }
 
 static znstatus_t lex_whitespace(lexer_t* lx) {
-  while (!is_cursor_at_end(lx)) {
+  while(!is_cursor_at_end(lx)) {
     u8 c = peek(lx);
 
     // newline: '\n' OR '\r' OR '\r''\n'
-    if (is_nl(c)) {
+    if(is_nl(c)) {
       u32 offset = (u32)(lx->cursor - lx->start);
 
-      if (c == '\r' && peek_next(lx) == '\n') {
+      if(c == '\r' && peek_next(lx) == '\n') {
         advance(lx);
         advance(lx);
       } else {
@@ -389,34 +397,34 @@ static znstatus_t lex_whitespace(lexer_t* lx) {
       }
 
       znstatus_t status = push_nl_offset(lx, offset);
-      if (status != ZNS_OK) return status;
+      if(status != ZNS_OK) return status;
 
       continue;
     }
 
     // whitespace: '\t' OR ' '
-    if (is_ws(c)) {
+    if(is_ws(c)) {
       advance(lx);
       continue;
     }
 
     // Line comment
-    if (c == '/' && peek_next(lx) == '/') {
-      while (!is_cursor_at_end(lx) && !is_nl(peek(lx))) advance(lx);
+    if(c == '/' && peek_next(lx) == '/') {
+      while(!is_cursor_at_end(lx) && !is_nl(peek(lx))) advance(lx);
 
       continue;
     }
 
     // Block comment
-    if (c == '/' && peek_next(lx) == '*') {
+    if(c == '/' && peek_next(lx) == '*') {
       advance(lx);
       advance(lx);
 
-      while (!is_cursor_at_end(lx) && !(peek(lx) == '*' && peek_next(lx) == '/')) {
-        if (is_nl(peek(lx))) {
+      while(!is_cursor_at_end(lx) && !(peek(lx) == '*' && peek_next(lx) == '/')) {
+        if(is_nl(peek(lx))) {
           u32 offset = (u32)(lx->cursor - lx->start);
 
-          if (peek(lx) == '\r' && peek_next(lx) == '\n') {
+          if(peek(lx) == '\r' && peek_next(lx) == '\n') {
             advance(lx);
             advance(lx);
           } else {
@@ -424,13 +432,13 @@ static znstatus_t lex_whitespace(lexer_t* lx) {
           }
 
           znstatus_t status = push_nl_offset(lx, offset);
-          if (status != ZNS_OK) return status;
+          if(status != ZNS_OK) return status;
         } else {
           advance(lx);
         }
       }
 
-      if (!is_cursor_at_end(lx)) {
+      if(!is_cursor_at_end(lx)) {
         advance(lx);
         advance(lx);
       }
@@ -445,9 +453,7 @@ static znstatus_t lex_whitespace(lexer_t* lx) {
 }
 
 static znstatus_t lex_identifier(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
-  while (!is_cursor_at_end(lx) && (is_alnum(peek(lx)) || peek(lx) == '_')) {
-    advance(lx);
-  }
+  while(!is_cursor_at_end(lx) && (is_alnum(peek(lx)) || peek(lx) == '_')) { advance(lx); }
 
   u16 len = (u16)((lx->cursor - lx->start) - offset);
   tokentype_t type = match_keyword_or_identifier(lx->start + offset, len);
@@ -457,34 +463,30 @@ static znstatus_t lex_identifier(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
 static znstatus_t lex_number(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
   u8 base = 10;
 
-  if (lx->start[offset] == '0') {
+  if(lx->start[offset] == '0') {
     u8 prefix = to_lower(peek(lx));
-    if (prefix == 'b') {
+    if(prefix == 'b') {
       base = 2;
       advance(lx);
-    } else if (prefix == 'o') {
+    } else if(prefix == 'o') {
       base = 8;
       advance(lx);
-    } else if (prefix == 'x') {
+    } else if(prefix == 'x') {
       base = 16;
       advance(lx);
     }
   }
 
-  while (!is_cursor_at_end(lx) && (is_digit(peek(lx), base) || peek(lx) == '_')) {
-    advance(lx);
-  }
+  while(!is_cursor_at_end(lx) && (is_digit(peek(lx), base) || peek(lx) == '_')) { advance(lx); }
 
   tokentype_t type = TOK_INTL;
 
   // Float check (only applies if base 10 and followed by '.' not '..')
-  if (base == 10 && peek(lx) == '.' && peek_next(lx) != '.' && peek_next(lx) != '=') {
+  if(base == 10 && peek(lx) == '.' && peek_next(lx) != '.' && peek_next(lx) != '=') {
     type = TOK_FLOATL;
-    advance(lx);  // consume '.'
+    advance(lx); // consume '.'
 
-    while (!is_cursor_at_end(lx) && (is_digit(peek(lx), 10) || peek(lx) == '_')) {
-      advance(lx);
-    }
+    while(!is_cursor_at_end(lx) && (is_digit(peek(lx), 10) || peek(lx) == '_')) { advance(lx); }
   }
 
   u16 len = (u16)((lx->cursor - lx->start) - offset);
@@ -497,17 +499,17 @@ static znstatus_t lex_number(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
 static znstatus_t lex_string(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
   tokenflag_t flag = TOK_FLAG_NONE;
 
-  while (!is_cursor_at_end(lx) && peek(lx) != '"') {
-    if (peek(lx) == '\\') {
+  while(!is_cursor_at_end(lx) && peek(lx) != '"') {
+    if(peek(lx) == '\\') {
       flag = TOK_FLAG_ESCAPED;
-      advance(lx);  // Skip backslash
+      advance(lx);             // Skip backslash
     }
-    if (is_nl(peek(lx))) break;  // Unterminated string on newline
+    if(is_nl(peek(lx))) break; // Unterminated string on newline
     advance(lx);
   }
 
-  if (peek(lx) == '"') {
-    advance(lx);  // Consume closing '"'
+  if(peek(lx) == '"') {
+    advance(lx); // Consume closing '"'
   } else {
     flag = TOK_FLAG_INVALID;
   }
@@ -519,14 +521,14 @@ static znstatus_t lex_string(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
 static znstatus_t lex_char(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
   tokenflag_t flag = TOK_FLAG_NONE;
 
-  if (peek(lx) == '\\') {
+  if(peek(lx) == '\\') {
     flag = TOK_FLAG_ESCAPED;
     advance(lx);
   }
-  advance(lx);  // Consume character byte
+  advance(lx);   // Consume character byte
 
-  if (peek(lx) == '\'') {
-    advance(lx);  // Consume closing '\''
+  if(peek(lx) == '\'') {
+    advance(lx); // Consume closing '\''
   } else {
     flag = TOK_FLAG_INVALID;
   }
@@ -539,10 +541,10 @@ static u32 line_for_offset(const lexer_t* lx, u32 offset) {
   u32 lo = 0;
   u32 hi = lx->line.len;
 
-  while (lo < hi) {
+  while(lo < hi) {
     u32 mid = lo + (hi - lo) / 2;
 
-    if (lx->line.data[mid] < offset) {
+    if(lx->line.data[mid] < offset) {
       lo = mid + 1;
     } else {
       hi = mid;
@@ -555,25 +557,23 @@ static u32 column_for_offset(const lexer_t* lx, u32 offset) {
   u32 lo = 0;
   u32 hi = lx->line.len;
 
-  while (lo < hi) {
+  while(lo < hi) {
     u32 mid = lo + (hi - lo) / 2;
 
-    if (lx->line.data[mid] < offset) {
+    if(lx->line.data[mid] < offset) {
       lo = mid + 1;
     } else {
       hi = mid;
     }
   }
 
-  if (lo == 0) {
-    return offset + 1;
-  }
+  if(lo == 0) { return offset + 1; }
 
   return offset - lx->line.data[lo - 1];
 }
 
 void lex_dump(FILE* out, const lexer_t* lx, const tokenbuf_t* tbuf) {
-  for (u32 i = 0; i < tbuf->len; ++i) {
+  for(u32 i = 0; i < tbuf->len; ++i) {
     token_t tok = tbuf->data[i];
     const u8* lexeme = lx->start + tok.offset;
 
@@ -588,46 +588,46 @@ void lex_dump(FILE* out, const lexer_t* lx, const tokenbuf_t* tbuf) {
 znstatus_t lex(lexer_t* lx, tokenbuf_t* tbuf) {
   znstatus_t status = ZNS_OK;
 
-  while (!is_cursor_at_end(lx)) {
+  while(!is_cursor_at_end(lx)) {
     status = lex_whitespace(lx);
-    if (status != ZNS_OK) return status;
+    if(status != ZNS_OK) return status;
 
-    if (is_cursor_at_end(lx)) break;
+    if(is_cursor_at_end(lx)) break;
 
     const u8* tok_start = lx->cursor;
     u32 offset = (u32)(tok_start - lx->start);
     u8 c = advance(lx);
 
-    if (is_delimiter(c)) {
+    if(is_delimiter(c)) {
       status = push_delimiter(c, tbuf, offset);
-      if (status != ZNS_OK) return status;
+      if(status != ZNS_OK) return status;
       continue;
     }
-    if (is_operator_start(c)) {
+    if(is_operator_start(c)) {
       status = push_operator(c, lx, tbuf, offset);
-      if (status != ZNS_OK) return status;
+      if(status != ZNS_OK) return status;
       continue;
     }
 
-    switch (c) {
-      case '"':
-        status = lex_string(lx, tbuf, offset);
-        break;
-      case '\'':
-        status = lex_char(lx, tbuf, offset);
-        break;
-      default:
-        if (is_alpha(c) || c == '_') {
-          status = lex_identifier(lx, tbuf, offset);
-        } else if (is_digit(c, 10)) {
-          status = lex_number(lx, tbuf, offset);
-        } else {
-          status = push_token(tbuf, (token_t){offset, 1, TOK_NONE, TOK_FLAG_INVALID});
-        }
-        break;
+    switch(c) {
+    case '"':
+      status = lex_string(lx, tbuf, offset);
+      break;
+    case '\'':
+      status = lex_char(lx, tbuf, offset);
+      break;
+    default:
+      if(is_alpha(c) || c == '_') {
+        status = lex_identifier(lx, tbuf, offset);
+      } else if(is_digit(c, 10)) {
+        status = lex_number(lx, tbuf, offset);
+      } else {
+        status = push_token(tbuf, (token_t){offset, 1, TOK_NONE, TOK_FLAG_INVALID});
+      }
+      break;
     }
 
-    if (status != ZNS_OK) return status;
+    if(status != ZNS_OK) return status;
   }
 
   assert(lx->cursor == lx->end);

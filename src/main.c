@@ -1,22 +1,21 @@
+#include "include/args.h"
+#include "include/lexer.h"
+#include "include/token.h"
+#include "include/types.h"
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "include/args.h"
-#include "include/token.h"
-#include "include/lexer.h"
-#include "include/types.h"
-
 static znstatus_t read_file(const u8* filepath, u8** buf, usize_t* b_size) {
   FILE* file = fopen((const char*)filepath, "rb");
-  if (!file) return ZNS_FILE_OPEN_ERR;
+  if(!file) return ZNS_FILE_OPEN_ERR;
 
-  if (fseek(file, 0, SEEK_END) != 0) {
+  if(fseek(file, 0, SEEK_END) != 0) {
     fclose(file);
     return ZNS_FILE_INVALID_ERR;
   }
 
   i64 raw_size = ftell(file);
-  if (raw_size < 0) {
+  if(raw_size < 0) {
     fclose(file);
     return ZNS_FILE_INVALID_ERR;
   }
@@ -26,12 +25,12 @@ static znstatus_t read_file(const u8* filepath, u8** buf, usize_t* b_size) {
 
   *buf = malloc(*b_size + 1);
 
-  if (!*buf) {
+  if(!*buf) {
     fclose(file);
     return ZNS_ALLOC_ERR;
   }
 
-  if (fread(*buf, 1, *b_size, file) != *b_size) {
+  if(fread(*buf, 1, *b_size, file) != *b_size) {
     free(*buf);
     *buf = 0;
     *b_size = 0;
@@ -47,7 +46,7 @@ static znstatus_t read_file(const u8* filepath, u8** buf, usize_t* b_size) {
 static znstatus_t alloc_tbuf(tokenbuf_t* tbuf) {
   u32 cap = ZND_TOKBUF_CAPACITY;
   token_t* tmp = malloc(sizeof(*tmp) * cap);
-  if (!tmp) return ZNS_ALLOC_ERR;
+  if(!tmp) return ZNS_ALLOC_ERR;
   *tbuf = (tokenbuf_t){
       .data = tmp,
       .len = 0,
@@ -59,7 +58,7 @@ static znstatus_t alloc_tbuf(tokenbuf_t* tbuf) {
 static znstatus_t alloc_linebuf(line_vec_t* vec) {
   u32 cap = ZND_NLBUF_CAPACITY;
   u32* tmp = malloc(sizeof(*tmp) * cap);
-  if (!tmp) return ZNS_ALLOC_ERR;
+  if(!tmp) return ZNS_ALLOC_ERR;
   *vec = (line_vec_t){
       .data = tmp,
       .len = 0,
@@ -69,19 +68,19 @@ static znstatus_t alloc_linebuf(line_vec_t* vec) {
 }
 
 int main(int argc, char** argv) {
-  if (argc < 2) return 1;
+  if(argc < 2) return 1;
 
   znargs_t args = {0};
   znstatus_t status = zn_parse_args((u32)argc, (u8**)argv, &args);
 
-  if (status == ZNS_EXIT) return 0;
+  if(status == ZNS_EXIT) return 0;
 
   usize_t len = 0;
   u8* buf = 0;
 
   const char* file = (const char*)args.filepath;
   status = read_file((const u8*)file, &buf, &len);
-  if (status) goto cleanup;
+  if(status) goto cleanup;
 
   tokenbuf_t tbuf = {0};
   lexer_t lx = {0};
@@ -95,20 +94,20 @@ int main(int argc, char** argv) {
   };
 
   status = alloc_tbuf(&tbuf);
-  if (status) goto cleanup;
+  if(status) goto cleanup;
 
   status = alloc_linebuf(&lx.line);
-  if (status) goto cleanup;
+  if(status) goto cleanup;
 
   status = lex(&lx, &tbuf);
-  if (status) goto cleanup;
+  if(status) goto cleanup;
 
-  if (args.tokens) lex_dump(stdout, &lx, &tbuf);
+  if(args.tokens) lex_dump(stdout, &lx, &tbuf);
 
-  cleanup:
-    free(lx.line.data);
-    free(tbuf.data);
-    free(buf);
+cleanup:
+  free(lx.line.data);
+  free(tbuf.data);
+  free(buf);
 
   return (int)status;
 }
