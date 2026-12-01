@@ -5,7 +5,7 @@
 
 bool zn_string_equal(const string_t s1, const string_t s2);
 bool zn_cstring_equal(const u8* s1, const u8* s2);
-// check if s2 starts with s1. e.g. f("zinc", "zi")
+// check if s2 starts with s1. e.g. f("zn", "z")
 bool zn_cstring_starts_with(const u8* s1, const u8* s2);
 usize_t zn_cstring_len(const u8* s);
 
