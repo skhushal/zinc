@@ -11,7 +11,7 @@ typedef struct tokeninfo_t {
 } tokeninfo_t;
 
 static const tokeninfo_t tokens_table[] = {
-#define TOK_ENTRY(name, lcase, lexeme, category)                                                   \
+#define TOK_ENTRY(name, lcase, lexeme, category)                                                                       \
   [TOK_##name] = {(const u8*)lcase, (const u8*)lexeme, (const u8*)category}
     TOK_ENTRY(NONE, "none", "none", "meta"), TOK_ENTRY(EOF, "eof", "eof", "meta"),
     TOK_ENTRY(IDENTIFIER, "idn", "idn", "meta"),

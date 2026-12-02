@@ -35,10 +35,10 @@ static znstatus_t push_token(tokenbuf_t* tbuf, token_t tok) {
 static znstatus_t push_delimiter(u8 c, tokenbuf_t* tbuf, u32 offset) {
   tokentype_t tt;
 
-#define T(name, lcase, lexeme)                                                                     \
-  if(c == (u8)lexeme[0]) {                                                                         \
-    tt = TOK_##name;                                                                               \
-    goto found;                                                                                    \
+#define T(name, lcase, lexeme)                                                                                         \
+  if(c == (u8)lexeme[0]) {                                                                                             \
+    tt = TOK_##name;                                                                                                   \
+    goto found;                                                                                                        \
   }
   TOK_DELIM_LIST(T)
 #undef T
@@ -580,8 +580,7 @@ void lex_dump(FILE* out, const lexer_t* lx, const tokenbuf_t* tbuf) {
     u32 line = line_for_offset(lx, tok.offset);
     u32 column = column_for_offset(lx, tok.offset);
 
-    fprintf(out, "%s '%.*s' %s:%u:%u\n", token_name(tok.type), tok.len, lexeme, lx->filepath, line,
-            column);
+    fprintf(out, "%s '%.*s' %s:%u:%u\n", token_name(tok.type), tok.len, lexeme, lx->filepath, line, column);
   }
 }
 

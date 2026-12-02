@@ -8,7 +8,7 @@ Standard: Latest
 IndentWidth: 2
 TabWidth: 2
 UseTab: Never
-ColumnLimit: 100
+ColumnLimit: 120
 BreakBeforeBraces: Attach
 PointerAlignment: Left
 AlignOperands: AlignAfterOperator

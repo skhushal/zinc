@@ -12,7 +12,7 @@ integer       = decimal | binary | octal | hexadecimal;
   hexadecimal = "0x" | "0X" , 0-9|a-f|A-F , { [ "_" ] , 0-9|a-f|A-F };
 */
 void test_integer() {
-#define INT_TEST_ENTRY(d, b, e)                                                                    \
+#define INT_TEST_ENTRY(d, b, e)                                                                                        \
   { .data = (const u8*)d, .base = b, .expected = e }
   static const struct {
     const u8* data;
@@ -472,10 +472,8 @@ void test_integer() {
     } else {
       failed++;
 
-      printf(
-          "[FAIL] { \"data\": \"%s\", \"base\": \"%d\", \"expected\": \"%s\", \"got\": \"%s\" }\n",
-          tests[i].data, tests[i].base, tests[i].expected ? "true" : "false",
-          result ? "true" : "false");
+      printf("[FAIL] { \"data\": \"%s\", \"base\": \"%d\", \"expected\": \"%s\", \"got\": \"%s\" }\n", tests[i].data,
+             tests[i].base, tests[i].expected ? "true" : "false", result ? "true" : "false");
     }
   }
   printf("test_integer: %zu passed, %zu failed, %zu total\n", passed, failed, passed + failed);

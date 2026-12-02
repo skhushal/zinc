@@ -30,8 +30,7 @@ static void zn_args_help_header() {
 }
 
 static void zn_args_error_header(void) {
-  fprintf(stderr,
-          "\033[1;91m[x]\033[0m Invalid command argument. Try \033[1;96mzinc --help\033[0m\n");
+  fprintf(stderr, "\033[1;91m[x]\033[0m Invalid command argument. Try \033[1;96mzinc --help\033[0m\n");
 }
 
 static void zn_args_help() {
@@ -77,16 +76,14 @@ znstatus_t zn_parse_args(u32 argc, u8** argv, znargs_t* args) {
     }
 
     // -f, --file
-    if(zn_cstring_starts_with(arg, (const u8*)"-f=") ||
-       zn_cstring_starts_with(arg, (const u8*)"--file=")) {
+    if(zn_cstring_starts_with(arg, (const u8*)"-f=") || zn_cstring_starts_with(arg, (const u8*)"--file=")) {
       const u8* value = (zn_cstring_starts_with(arg, (const u8*)"-f=") ? arg + 3 : arg + 7);
       args->filepath = value;
       continue;
     }
 
     // -e, --emit
-    if(zn_cstring_starts_with(arg, (const u8*)"-e=") ||
-       zn_cstring_starts_with(arg, (const u8*)"--emit=")) {
+    if(zn_cstring_starts_with(arg, (const u8*)"-e=") || zn_cstring_starts_with(arg, (const u8*)"--emit=")) {
       const u8* value = (zn_cstring_starts_with(arg, (const u8*)"-e=") ? arg + 3 : arg + 7);
 
       if(zn_cstring_equal(value, (const u8*)"tokens")) {

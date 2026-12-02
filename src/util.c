@@ -52,10 +52,7 @@ bool is_integer(const u8* start, u16 len, u8 base) {
 
     u8 prefix = to_lower(start[1]);
 
-    if((base == 2 && prefix != 'b') || (base == 8 && prefix != 'o') ||
-       (base == 16 && prefix != 'x')) {
-      return false;
-    }
+    if((base == 2 && prefix != 'b') || (base == 8 && prefix != 'o') || (base == 16 && prefix != 'x')) { return false; }
     offset = 2;
   }
 

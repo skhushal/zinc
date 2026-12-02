@@ -35,17 +35,10 @@ typedef struct wstring_t {
   usize_t cap;
 } wstring_t;
 
-// zn valid arguments
-typedef struct znargs_t {
-  bool help;
-  bool tokens;
-  bool version;
-  const u8* filepath;
-} znargs_t;
-
 // zn status code
 typedef enum znstatus_t : u32 {
   ZNS_OK = 0,
+  ZNS_EARLY_OK = 0,
   ZNS_EXIT,
   ZNS_FILE_OPEN_ERR,
   ZNS_FILE_INVALID_ERR,

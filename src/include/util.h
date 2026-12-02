@@ -39,17 +39,16 @@ static inline bool is_alnum(u8 c) {
   return is_alpha(c) || is_digit(c, 10);
 }
 static inline bool is_delimiter(u8 c) {
-  return (c == '(' || c == ')' || c == '{' || c == '}' || c == '[' || c == ']' || c == ',' ||
-          c == ':' || c == ';');
+  return (c == '(' || c == ')' || c == '{' || c == '}' || c == '[' || c == ']' || c == ',' || c == ':' || c == ';');
 }
 static inline bool is_operator_start(u8 c) {
-  return (c == '~' || c == '@' || c == '+' || c == '*' || c == '/' || c == '%' || c == '^' ||
-          c == '=' || c == '!' || c == '?' || c == '-' || c == '&' || c == '|' || c == '<' ||
-          c == '>' || c == '.');
+  return (c == '~' || c == '@' || c == '+' || c == '*' || c == '/' || c == '%' || c == '^' || c == '=' || c == '!' ||
+          c == '?' || c == '-' || c == '&' || c == '|' || c == '<' || c == '>' || c == '.');
 }
 static inline bool is_valid_numbase(u8 base) {
   return (base == 2 || base == 8 || base == 10 || base == 16);
 }
+
 bool is_integer(const u8* start, u16 len, u8 base);
 
 #endif
