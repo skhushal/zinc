@@ -49,6 +49,8 @@ if if
 in in
 is is
 asm asm
+pub pub
+use use
 var var
 else else
 enum enum
@@ -62,8 +64,6 @@ catch catch
 const const
 defer defer
 tuple tuple
-export export
-import import
 return return
 sizeof sizeof
 struct struct

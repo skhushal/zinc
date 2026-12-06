@@ -57,6 +57,8 @@
   T(IN, "in", "in")                                                                                                    \
   T(IS, "is", "is")                                                                                                    \
   T(ASM, "asm", "asm")                                                                                                 \
+  T(PUB, "pub", "pub")                                                                                        \
+  T(USE, "use", "use")                                                                                        \
   T(VAR, "var", "var")                                                                                                 \
   T(ELSE, "else", "else")                                                                                              \
   T(ENUM, "enum", "enum")                                                                                              \
@@ -70,8 +72,6 @@
   T(CONST, "const", "const")                                                                                           \
   T(DEFER, "defer", "defer")                                                                                           \
   T(TUPLE, "tuple", "tuple")                                                                                           \
-  T(EXPORT, "export", "export")                                                                                        \
-  T(IMPORT, "import", "import")                                                                                        \
   T(RETURN, "return", "return")                                                                                        \
   T(SIZEOF, "sizeof", "sizeof")                                                                                        \
   T(STRUCT, "struct", "struct")                                                                                        \
