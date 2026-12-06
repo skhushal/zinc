@@ -1,4 +1,5 @@
 #include "include/lexer.h"
+#include "include/token.h"
 #include "include/util.h"
 #include <assert.h>
 #include <stdlib.h>
@@ -311,55 +312,15 @@ static tokentype_t match_keyword_or_identifier(const u8* text, u16 len) {
     const char* kwd;
     tokentype_t type;
   } keywords[] = {
-      {"fn", TOK_FN},
-      {"if", TOK_IF},
-      {"in", TOK_IN},
-      {"is", TOK_IS},
-      {"asm", TOK_ASM},
-      {"pub", TOK_PUB},
-      {"use", TOK_USE},
-      {"var", TOK_VAR},
-      {"else", TOK_ELSE},
-      {"enum", TOK_ENUM},
-      {"goto", TOK_GOTO},
-      {"loop", TOK_LOOP},
-      {"prop", TOK_PROP},
-      {"with", TOK_WITH},
-      {"alias", TOK_ALIAS},
-      {"break", TOK_BREAK},
-      {"catch", TOK_CATCH},
-      {"const", TOK_CONST},
-      {"defer", TOK_DEFER},
-      {"tuple", TOK_TUPLE},
-      {"return", TOK_RETURN},
-      {"sizeof", TOK_SIZEOF},
-      {"struct", TOK_STRUCT},
-      {"typeof", TOK_TYPEOF},
-      {"alignof", TOK_ALIGNOF},
-      {"default", TOK_DEFAULT},
-      {"continue", TOK_CONTINUE},
-      {"offsetof", TOK_OFFSETOF},
-
-      // Primitives
-      {"bool", TOK_BOOL},
-      {"i8", TOK_I8},
-      {"i16", TOK_I16},
-      {"i32", TOK_I32},
-      {"i64", TOK_I64},
-      {"u8", TOK_U8},
-      {"u16", TOK_U16},
-      {"u32", TOK_U32},
-      {"u64", TOK_U64},
-      {"f32", TOK_F32},
-      {"f64", TOK_F64},
-
-      // Constants
-      {"nil", TOK_NIL},
-      {"nan", TOK_NAN},
-      {"inf", TOK_INF},
-      {"true", TOK_TRUE},
-      {"false", TOK_FALSE},
-      {"undefined", TOK_UNDEFINED},
+    #define T(name, lcase, lexeme) {lexeme, TOK_##name},
+      TOK_KWD_LIST(T)
+    #undef T
+    #define T(name, lcase, lexeme) {lexeme, TOK_##name},
+      TOK_PRIM_LIST(T)
+    #undef T
+    #define T(name, lcase, lexeme) {lexeme, TOK_##name},
+      TOK_CONST_LIST(T)
+    #undef T
   };
 
   u32 kwd_count = sizeof(keywords) / sizeof(keywords[0]);
