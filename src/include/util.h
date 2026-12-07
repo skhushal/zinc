@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-bool zn_string_equal(const string_t s1, const string_t s2);
+bool zn_string_equal(const str_t s1, const str_t s2);
 bool zn_cstring_equal(const u8* s1, const u8* s2);
 // check if s2 starts with s1. e.g. f("zn", "z")
 bool zn_cstring_starts_with(const u8* s1, const u8* s2);
@@ -38,10 +38,10 @@ static inline bool is_digit(u8 c, u8 base) {
 static inline bool is_alnum(u8 c) {
   return is_alpha(c) || is_digit(c, 10);
 }
-static inline bool is_delimiter(u8 c) {
+static inline bool is_dlm(u8 c) {
   return (c == '(' || c == ')' || c == '{' || c == '}' || c == '[' || c == ']' || c == ',' || c == ':' || c == ';');
 }
-static inline bool is_operator_start(u8 c) {
+static inline bool is_opr_start(u8 c) {
   return (c == '~' || c == '@' || c == '+' || c == '*' || c == '/' || c == '%' || c == '^' || c == '=' || c == '!' ||
           c == '?' || c == '-' || c == '&' || c == '|' || c == '<' || c == '>' || c == '.');
 }

@@ -1,23 +1,15 @@
-fn fibonacci(n: i64) -> i64 {
-    var a: i64 = 0;
-    var b: i64 = 1;
-    var i: i64 = 0;
-    var next: i64 = 0;
+use std.io as io;
 
-    loop {
-        if (i >= n) break;
-        next = a + b;
-        a = b;
-        b = next;
-        i += 1;
-    }
+struct User {
+  name : [64]u8,
+  id   : [10]u8
+} as usertype_t;
 
-    return a;
-}
+pub const first_user : const usertype_t = { name = "Khushal", id:"e234fde_w3" }
 
 fn main() {
-    var n: i64 = 10;
-    var result: i64 = fibonacci(n);
-
-    print("fib({n}) = {result}");
+  with io.print as log {
+    log("Hello, {first_user.name}!\n");
+  }
+  // log is no longer available here
 }

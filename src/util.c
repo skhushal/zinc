@@ -1,7 +1,7 @@
 #include "include/util.h"
 #include "include/types.h"
 
-bool zn_string_equal(const string_t s1, const string_t s2) {
+bool zn_string_equal(const str_t s1, const str_t s2) {
   if(s1.len != s2.len) return false;
   if(s1.len == 0) return true;
   if(!s1.data || !s2.data) return false;

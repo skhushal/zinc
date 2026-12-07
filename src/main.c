@@ -102,7 +102,7 @@ int main(int argc, char** argv) {
   status = lex(&lx, &tbuf);
   if(status) goto cleanup;
 
-  if(args.tokens) lex_dump(stdout, &lx, &tbuf);
+  if(args.tokens) lex_dump(&lx, &tbuf);
 
 cleanup:
   free(lx.line.data);
