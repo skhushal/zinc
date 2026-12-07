@@ -138,7 +138,8 @@ set -- \
 ./src/lexer.c \
 ./src/main.c \
 ./src/token.c \
-./src/util.c
+./src/util.c \
+./src/include/zn/str.c
 
 GIT_HASH=$(git diff --quiet && git diff --cached --quiet && git rev-parse --short HEAD || echo "localbuild")
 BUILD_DATE=$(date -I)

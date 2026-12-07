@@ -1,6 +1,6 @@
 #include "include/args.h"
 #include "include/config.h"
-#include "include/types.h"
+#include "include/ztypes.h"
 #include "include/util.h"
 #include <stdio.h>
 

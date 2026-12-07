@@ -2,6 +2,7 @@ tilde ~
 at @
 add_assign +=
 plus +
+pow **
 mul_assign *=
 asterisk *
 div_assign /=

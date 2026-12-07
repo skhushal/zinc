@@ -1,7 +1,7 @@
 #ifndef ZN_DS_H
 #define ZN_DS_H
 
-#include "types.h"
+#include "ztypes.h"
 
 bool zn_string_equal(const str_t s1, const str_t s2);
 bool zn_cstring_equal(const u8* s1, const u8* s2);

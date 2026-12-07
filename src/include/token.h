@@ -1,12 +1,12 @@
 #ifndef ZN_TOKEN_H
 #define ZN_TOKEN_H
 
-#include "types.h"
+#include "ztypes.h"
 
 // TOKENDEF = X(NAME, NAME_STRING, LEXEME_STRING, CATEGORY_STRING, LEN_INTEGER)
 #define TOK_LEX_LIST(X)                                                                                                \
-  X(ERROR, "error", ".error", "lexword", 0)                                                                            \
-  X(NONE, "none", ".none", "lexword", 0)                                                                               \
+  X(ERROR, "error", ".err", "lexword", 0)                                                                              \
+  X(NONE, "none", ".non", "lexword", 0)                                                                                \
   X(EOF, "eof", ".eof", "lexword", 0)                                                                                  \
   X(IDENTIFIER, "identifier", ".idn", "lexword", 0)
 #define TOK_OPR_LIST(X)                                                                                                \
@@ -14,6 +14,7 @@
   X(AT, "at", "@", "operator", 1)                                                                                      \
   X(ADD_ASSIGN, "add_assign", "+=", "operator", 2)                                                                     \
   X(PLUS, "plus", "+", "operator", 1)                                                                                  \
+  X(POW, "pow", "**", "operator", 2)                                                                     \
   X(MUL_ASSIGN, "mul_assign", "*=", "operator", 2)                                                                     \
   X(ASTERISK, "asterisk", "*", "operator", 1)                                                                          \
   X(DIV_ASSIGN, "div_assign", "/=", "operator", 2)                                                                     \

@@ -2,7 +2,7 @@
 #define ZN_LEXER_H
 
 #include "token.h"
-#include "types.h"
+#include "ztypes.h"
 
 typedef struct line_vec_t {
   u32* data;

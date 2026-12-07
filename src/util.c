@@ -1,5 +1,5 @@
 #include "include/util.h"
-#include "include/types.h"
+#include "include/ztypes.h"
 
 bool zn_string_equal(const str_t s1, const str_t s2) {
   if(s1.len != s2.len) return false;
