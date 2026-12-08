@@ -1,0 +1,123 @@
+
+const VERSION: u32 = 2026;
+const PI: f64 = 3.141592653589793;
+const ENABLED: bool = true;
+
+struct Vector2 {
+    x: f64,
+    y: f64,
+}
+
+struct Entity {
+    id: u64,
+    position: Vector2,
+    velocity: Vector2,
+    active: bool,
+}
+
+enum Status {
+    idle,
+    running,
+    stopped,
+    failed,
+}
+
+fn clamp(value: f64, min: f64, max: f64) -> f64 {
+    if value < min {
+        return min;
+    } else if value > max {
+        return max;
+    }
+    return value;
+}
+
+fn distance(a: Vector2, b: Vector2) -> f64 {
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+    return (dx ** 2.0 + dy ** 2.0) ** 0.5;
+}
+
+fn update(entity: *Entity, dt: f64) -> bool {
+    if !entity.active {
+        return false;
+    }
+
+    entity.position.x += entity.velocity.x * dt;
+    entity.position.y += entity.velocity.y * dt;
+
+    entity.position.x = clamp(entity.position.x, -1000.0, 1000.0);
+    entity.position.y = clamp(entity.position.y, -1000.0, 1000.0);
+
+    return true;
+}
+
+fn calculate(value: i64) -> i64 {
+    var result = value;
+
+    result += 100;
+    result -= 20;
+    result *= 4;
+    result /= 2;
+    result %= 1000;
+
+    result ^= 0xFF;
+    result |= 0x10;
+    result &= 0xFFFF;
+
+    result <<= 2;
+    result >>= 1;
+
+    return result;
+}
+
+fn operators(a: i32, b: i32) bool {
+    return a == b ||
+        a != b ||
+        a >= b ||
+        a <= b ||
+        a > b ||
+        a < b;
+}
+
+fn expressions(a: i32, b: i32) i32 {
+    var result = a + b * 2 - 10 / 5 % 3;
+    result += a;
+    result -= b;
+    result *= 2;
+    result /= 3;
+    result %= 7;
+    return result;
+}
+
+fn main() i32 {
+    var counter: u64 = 0;
+    var value: f64 = 123.456;
+    var status = Status.idle;
+
+    const message = "Zinc compiler benchmark";
+    const hex = 0xDEADBEEF;
+    const binary = 0b10101010;
+    const octal = 0o755;
+
+    if ENABLED && counter < 100 {
+        counter += 1;
+    }
+
+    if status is Status.idle {
+        status = Status.running;
+    }
+
+    loop {
+        if counter >= 1000 {
+            break;
+        }
+
+        value = clamp(value * 1.001, 0.0, 10000.0);
+        counter += calculate(@intCast(counter));
+    }
+
+    const result = expressions(10, 20);
+    const comparison = operators(result, 100);
+
+    return 0;
+}

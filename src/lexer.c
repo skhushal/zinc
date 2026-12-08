@@ -7,6 +7,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define X_LCASE(c) ((c >= 'A' && c <= 'Z') ? c + 32 : c)
+#define X_NL(c) ((c == '\n') || (c == '\r'))
+#define X_WS(c) (c == ' ' || c == '\t')
+#define X_ALPHA(c) ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
+#define X_DIGIT(c, base)                                                                                               \
+  (((base) == 2)    ? ((c) >= '0' && (c) <= '1')                                                                       \
+   : ((base) == 8)  ? ((c) >= '0' && (c) <= '7')                                                                       \
+   : ((base) == 10) ? ((c) >= '0' && (c) <= '9')                                                                       \
+   : ((base) == 16) ? (((c) >= '0' && (c) <= '9') || ((c) >= 'a' && (c) <= 'f') || ((c) >= 'A' && (c) <= 'F'))         \
+                    : false)
+#define X_ALNUM(c) ((X_ALPHA(c)) || (X_DIGIT(c, 10)))
+#define X_DLM(c)                                                                                                       \
+  (c == '(' || c == ')' || c == '{' || c == '}' || c == '[' || c == ']' || c == ',' || c == ':' || c == ';')
+#define X_OPR_START(c) (c == '~' || c == '@' || c == '+' || c == '*' || c == '/' || c == '%' || c == '^' || c == '=' || c == '!' || c == '?' || c == '-' || c == '&' || c == '|' || c == '<' || c == '>' || c == '.')
+
 static inline bool at_end(const lexer_t* lx) {
   return lx->cursor >= lx->end;
 }
@@ -26,7 +41,7 @@ static tokentype_t match_dlm(u8 c) {
   #define X(name, _, lex, __, ___) if(c == (u8)lex[0]) { return TOK_##name; }
     TOK_DLM_LIST(X)
   #undef X
-  return TOK_ERROR; // clang-format on
+  return TOK_ERR; // clang-format on
 }
 static tokentype_t match_opr(const lexer_t* lx, u16* out_len) {
   strview_t input = {
@@ -47,7 +62,7 @@ static tokentype_t match_opr(const lexer_t* lx, u16* out_len) {
   // clang-format on
 
   *out_len = 1;
-  return TOK_ERROR;
+  return TOK_ERR;
 }
 static tokentype_t match_reserved(strview_t input) {
   // clang-format off
@@ -60,7 +75,7 @@ static tokentype_t match_reserved(strview_t input) {
   #undef X
   // clang-format on
 
-  return TOK_IDENTIFIER;
+  return TOK_IDN;
 }
 
 static znstatus_t push_token(tokenbuf_t* tbuf, token_t tok) {
@@ -79,18 +94,18 @@ static znstatus_t push_token(tokenbuf_t* tbuf, token_t tok) {
 }
 static znstatus_t push_dlm(u8 c, tokenbuf_t* tbuf, u32 offset) {
   tokentype_t tt = match_dlm(c);
-  tokenflag_t flag = tt == TOK_ERROR ? TOK_FLAG_INVALID : TOK_FLAG_NONE;
+  tokenflag_t flag = tt == TOK_ERR ? TOK_FLAG_INVALID : TOK_FLAG_NONE;
   return push_token(tbuf, (token_t){offset, 1, tt, flag});
 }
 static znstatus_t push_opr(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
   u16 len = {0};
   tokentype_t tt = match_opr(lx, &len);
-  tokenflag_t flag = tt == TOK_ERROR ? TOK_FLAG_INVALID : TOK_FLAG_NONE;
+  tokenflag_t flag = tt == TOK_ERR ? TOK_FLAG_INVALID : TOK_FLAG_NONE;
   lx->cursor += len - 1;
 
   return push_token(tbuf, (token_t){offset, len, tt, flag});
 }
-static znstatus_t push_nl(lexer_t* lx, u32 offset) {
+static znstatus_t push_nloffset(lexer_t* lx, u32 offset) {
   line_vec_t* vec = &lx->line;
 
   if(vec->len >= vec->cap) {
@@ -113,44 +128,41 @@ static znstatus_t lex_ws(lexer_t* lx) {
   while(!at_end(lx)) {
     u8 c = n_peek(lx, 0);
 
-    if((c == '\n' || c == '\r')) {
+    // clang-format off
+    #define X_IS(s) (n_peek(lx, 0) == s[0] && n_peek(lx, 1) == s[1])
+
+    if(X_WS(c)) { n_advance(lx, 1); continue; }
+    if(X_NL(c)) {
       u32 offset = (u32)(lx->cursor - lx->start);
 
-      if(c == '\r' && n_peek(lx, 1) == '\n') {
-        n_advance(lx, 2);
-      } else n_advance(lx, 1);
+      if(X_IS("\r\n")) n_advance(lx, 2);
+      else n_advance(lx, 1);
 
-      znstatus_t status = push_nl(lx, offset);
+      znstatus_t status = push_nloffset(lx, offset);
       if(status != ZNS_OK) return status;
 
       continue;
     }
-    if((c == ' ' || c == '\t')) {
-      n_advance(lx, 1);
+
+    if(X_IS("//")) {
+      while(!at_end(lx) && !X_NL(n_peek(lx, 0))) n_advance(lx, 1);
       continue;
     }
-    if(c == '/' && n_peek(lx, 1) == '/') {
-      while(!at_end(lx) && !is_nl(n_peek(lx, 0))) n_advance(lx, 1);
-      continue;
-    }
-    if(c == '/' && n_peek(lx, 1) == '*') {
+    if(X_IS("/*")) {
       n_advance(lx, 2);
 
-      while(!at_end(lx) && !(n_peek(lx, 0) == '*' && n_peek(lx, 1) == '/')) {
-        if(is_nl(n_peek(lx, 0))) {
+      // TODO: support for nested comments
+      while(!at_end(lx) && !X_IS("*/")) {
+        if(X_NL(n_peek(lx, 0))) {
           u32 offset = (u32)(lx->cursor - lx->start);
 
-          if(n_peek(lx, 0) == '\r' && n_peek(lx, 1) == '\n') {
-            n_advance(lx, 2);
-          } else {
-            n_advance(lx, 1);
-          }
+          if(X_IS("\r\n")) n_advance(lx, 2);
+          else n_advance(lx, 1);
 
-          znstatus_t status = push_nl(lx, offset);
+          znstatus_t status = push_nloffset(lx, offset);
           if(status != ZNS_OK) return status;
-        } else {
-          n_advance(lx, 1);
         }
+        else n_advance(lx, 1);
       }
 
       if(at_end(lx)) return ZNS_LEX_ERR;
@@ -158,6 +170,8 @@ static znstatus_t lex_ws(lexer_t* lx) {
       continue;
     }
 
+    #undef X_IS
+    // clang-format on
     break;
   }
 
@@ -165,7 +179,7 @@ static znstatus_t lex_ws(lexer_t* lx) {
 }
 static znstatus_t lex_idn(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
   // clang-format off
-  #define valid_idn (is_alnum(n_peek(lx, 0)) || n_peek(lx, 0) == '_')
+  #define valid_idn (X_ALNUM(n_peek(lx, 0)) || n_peek(lx, 0) == '_')
 
   while(!at_end(lx) && valid_idn) { n_advance(lx, 1); }
 
@@ -177,10 +191,11 @@ static znstatus_t lex_idn(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
   // clang-format on
   return push_token(tbuf, (token_t){offset, len, tt, TOK_FLAG_NONE});
 }
+
 static znstatus_t lex_num(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
   u8 base = 10;
   if(lx->start[offset] == '0') {
-    u8 prefix = to_lower(n_peek(lx, 0));
+    u8 prefix = X_LCASE(n_peek(lx, 0));
     if(prefix == 'b') {
       base = 2;
       n_advance(lx, 1);
@@ -193,7 +208,7 @@ static znstatus_t lex_num(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
     }
   }
 
-  while(!at_end(lx) && (is_digit(n_peek(lx, 0), base) || n_peek(lx, 0) == '_')) { n_advance(lx, 1); }
+  while(!at_end(lx) && (X_DIGIT(n_peek(lx, 0), base) || n_peek(lx, 0) == '_')) { n_advance(lx, 1); }
 
   tokentype_t type = TOK_INTL;
 
@@ -202,7 +217,7 @@ static znstatus_t lex_num(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
     type = TOK_FLOATL;
     n_advance(lx, 1); // consume '.'
 
-    while(!at_end(lx) && (is_digit(n_peek(lx, 0), 10) || n_peek(lx, 0) == '_')) { n_advance(lx, 1); }
+    while(!at_end(lx) && (X_DIGIT(n_peek(lx, 0), 10) || n_peek(lx, 0) == '_')) { n_advance(lx, 1); }
   }
 
   u16 len = (u16)((lx->cursor - lx->start) - offset);
@@ -222,7 +237,7 @@ static znstatus_t lex_str(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
       goto done;
     }
 
-    if(is_nl(c)) {
+    if(X_NL(c)) {
       flag |= TOK_FLAG_INVALID;
       break;
     }
@@ -231,7 +246,7 @@ static znstatus_t lex_str(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
       flag |= TOK_FLAG_ESCAPED;
       n_advance(lx, 1);
 
-      if(at_end(lx) || is_nl(n_peek(lx, 0))) {
+      if(at_end(lx) || X_NL(n_peek(lx, 0))) {
         flag |= TOK_FLAG_INVALID;
         break;
       }
@@ -269,7 +284,7 @@ static znstatus_t lex_str(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
 static znstatus_t lex_char(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
   tokenflag_t flag = TOK_FLAG_NONE;
 
-  if(at_end(lx) || is_nl(n_peek(lx, 0))) {
+  if(at_end(lx) || X_NL(n_peek(lx, 0))) {
     flag = TOK_FLAG_INVALID;
     goto done;
   }
@@ -278,7 +293,7 @@ static znstatus_t lex_char(lexer_t* lx, tokenbuf_t* tbuf, u32 offset) {
     flag |= TOK_FLAG_ESCAPED;
     n_advance(lx, 1);
 
-    if(at_end(lx) || is_nl(n_peek(lx, 0))) {
+    if(at_end(lx) || X_NL(n_peek(lx, 0))) {
       flag |= TOK_FLAG_INVALID;
       goto done;
     }
@@ -364,7 +379,8 @@ void lex_dump(const lexer_t* lx, const tokenbuf_t* tbuf) {
 
     u32 line = line_for_offset(lx, tok.offset);
     u32 column = column_for_offset(lx, tok.offset);
-    printf("%s:%u:%u\t%s '%.*s'\n", lx->filepath, line, column, token_name(tok.type), (int)tok.len, lexeme);
+
+    printf("%s:%u:%u %s '%.*s'\n", lx->filepath, line, column, token_name(tok.type), (int)tok.len, lexeme);
   }
 }
 
@@ -381,12 +397,12 @@ znstatus_t lex(lexer_t* lx, tokenbuf_t* tbuf) {
     u32 offset = (u32)(tok_start - lx->start);
     u8 c = n_advance(lx, 1);
 
-    if(is_dlm(c)) {
+    if(X_DLM(c)) {
       status = push_dlm(c, tbuf, offset);
       if(status != ZNS_OK) return status;
       continue;
     }
-    if(is_opr_start(c)) {
+    if(X_OPR_START(c)) {
       status = push_opr(lx, tbuf, offset);
       if(status != ZNS_OK) return status;
       continue;
@@ -400,12 +416,12 @@ znstatus_t lex(lexer_t* lx, tokenbuf_t* tbuf) {
       status = lex_char(lx, tbuf, offset);
       break;
     default:
-      if(is_alpha(c) || c == '_') {
+      if(X_ALPHA(c) || c == '_') {
         status = lex_idn(lx, tbuf, offset);
-      } else if(is_digit(c, 10)) {
+      } else if(X_DIGIT(c, 10)) {
         status = lex_num(lx, tbuf, offset);
       } else {
-        status = push_token(tbuf, (token_t){offset, 1, TOK_NONE, TOK_FLAG_INVALID});
+        status = push_token(tbuf, (token_t){offset, 1, TOK_NON, TOK_FLAG_INVALID});
       }
       break;
     }
@@ -424,3 +440,12 @@ znstatus_t lex(lexer_t* lx, tokenbuf_t* tbuf) {
 
   return status;
 }
+
+#undef X_LCASE
+#undef X_NL
+#undef X_WS
+#undef X_ALPHA
+#undef X_DIGIT
+#undef X_ALNUM
+#undef X_DLM
+#undef X_OPR_START

@@ -1,4 +1,6 @@
 #include "include/util.h"
+#include "include/zn/str.h"
+#include "include/zn/types.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -462,8 +464,8 @@ void test_integer() {
   for(usize_t i = 0; i < (sizeof(tests) / sizeof(tests[0])); i++) {
     const u8* data = tests[i].data;
     const u8 base = tests[i].base;
-    const u16 len = zn_cstring_len(data);
-    bool result = is_integer(data, len, base);
+    const usize_t len = cstr_len(data);
+    bool result = is_integer(data, (u16)len, base);
 
     if(result == tests[i].expected) {
       passed++;

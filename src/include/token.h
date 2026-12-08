@@ -5,10 +5,10 @@
 
 // TOKENDEF = X(NAME, NAME_STRING, LEXEME_STRING, CATEGORY_STRING, LEN_INTEGER)
 #define TOK_LEX_LIST(X)                                                                                                \
-  X(ERROR, "error", ".err", "lexword", 0)                                                                              \
-  X(NONE, "none", ".non", "lexword", 0)                                                                                \
-  X(EOF, "eof", ".eof", "lexword", 0)                                                                                  \
-  X(IDENTIFIER, "identifier", ".idn", "lexword", 0)
+  X(ERR, "err", "err", "lexword", 0)                                                                                   \
+  X(NON, "non", "non", "lexword", 0)                                                                                   \
+  X(EOF, "eof", "eof", "lexword", 0)                                                                                   \
+  X(IDN, "idn", "idn", "lexword", 0)
 #define TOK_OPR_LIST(X)                                                                                                \
   X(TILDE, "tilde", "~", "operator", 1)                                                                                \
   X(AT, "at", "@", "operator", 1)                                                                                      \
@@ -159,7 +159,7 @@ typedef struct tokenbuf_t {
 
 // enum tokentype_t's metadata (compile-time constants)
 enum : u32 {
-  ZN_INFO_TOKEN_COUNT_LEX = TOK_OPR_BEGIN - TOK_NONE,
+  ZN_INFO_TOKEN_COUNT_LEX = TOK_OPR_BEGIN - TOK_NON,
   ZN_INFO_TOKEN_COUNT_OPERATOR = TOK_OPR_END - TOK_OPR_BEGIN - 1,
   ZN_INFO_TOKEN_COUNT_KEYWORD = TOK_KWD_END - TOK_KWD_BEGIN - 1,
   ZN_INFO_TOKEN_COUNT_PRIITIVE = TOK_PRI_END - TOK_PRI_BEGIN - 1,
