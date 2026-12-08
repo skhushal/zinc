@@ -1,7 +1,7 @@
 #include "include/args.h"
 #include "include/config.h"
-#include "include/ztypes.h"
 #include "include/util.h"
+#include "include/ztypes.h"
 #include <stdio.h>
 
 static void zn_args_emit_description() {

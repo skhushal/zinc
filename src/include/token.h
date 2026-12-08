@@ -14,7 +14,7 @@
   X(AT, "at", "@", "operator", 1)                                                                                      \
   X(ADD_ASSIGN, "add_assign", "+=", "operator", 2)                                                                     \
   X(PLUS, "plus", "+", "operator", 1)                                                                                  \
-  X(POW, "pow", "**", "operator", 2)                                                                     \
+  X(POW, "pow", "**", "operator", 2)                                                                                   \
   X(MUL_ASSIGN, "mul_assign", "*=", "operator", 2)                                                                     \
   X(ASTERISK, "asterisk", "*", "operator", 1)                                                                          \
   X(DIV_ASSIGN, "div_assign", "/=", "operator", 2)                                                                     \
@@ -122,7 +122,7 @@
   X(STRINGL, "stringl", "\"\"", "literal", 0)
 
 // clang-format off
-#define X(name, lcase, lexeme, category, length) TOK_##name,
+#define X(name, _, __, ___, ____) TOK_##name,
 typedef enum tokentype_t : u8 {
   TOK_LEX_BEGIN, TOK_LEX_LIST(X) TOK_LEX_END,
   TOK_OPR_BEGIN, TOK_OPR_LIST(X) TOK_OPR_END,

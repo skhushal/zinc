@@ -1,10 +1,10 @@
 #ifndef ZNX_TYPES_H
 #define ZNX_TYPES_H
 
+#include "zn/types.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include "zn/types.h"
 
 // zn status code
 typedef enum znstatus_t : u32 {
