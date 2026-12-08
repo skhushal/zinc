@@ -52,7 +52,7 @@ static znstatus_t alloc_tbuf(tokenbuf_t* tbuf) {
       .len = 0,
       .cap = cap,
   };
-  return ZNS_OK;
+  return ZNS_OK;;
 }
 
 static znstatus_t alloc_linebuf(line_vec_t* vec) {
