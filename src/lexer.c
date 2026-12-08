@@ -20,7 +20,9 @@
 #define X_ALNUM(c) ((X_ALPHA(c)) || (X_DIGIT(c, 10)))
 #define X_DLM(c)                                                                                                       \
   (c == '(' || c == ')' || c == '{' || c == '}' || c == '[' || c == ']' || c == ',' || c == ':' || c == ';')
-#define X_OPR_START(c) (c == '~' || c == '@' || c == '+' || c == '*' || c == '/' || c == '%' || c == '^' || c == '=' || c == '!' || c == '?' || c == '-' || c == '&' || c == '|' || c == '<' || c == '>' || c == '.')
+#define X_OPR_START(c)                                                                                                 \
+  (c == '~' || c == '@' || c == '+' || c == '*' || c == '/' || c == '%' || c == '^' || c == '=' || c == '!' ||         \
+   c == '?' || c == '-' || c == '&' || c == '|' || c == '<' || c == '>' || c == '.')
 
 static inline bool at_end(const lexer_t* lx) {
   return lx->cursor >= lx->end;
