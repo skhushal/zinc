@@ -7,6 +7,7 @@ usage(){
     "" \
     "Commands:" \
     "  fmt              Format source and header files" \
+    "  sync             Initialize and update Git-submodules" \
     "  test             Compile and run lexer tests" \
     "  build debug      Strict debug compilation" \
     "  build release    Strict optimized compilation"
