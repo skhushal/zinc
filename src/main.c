@@ -74,7 +74,8 @@ int main(int argc, char** argv) {
   znargs_t args = {0};
   znstatus_t status = zn_parse_args((u32)argc, (u8**)argv, &args);
 
-  if(status == ZNS_EXIT) return 0;
+  if(status == ZNS_EARLY_OK) return 0;
+  if(status != ZNS_OK) return (int)status;
 
   usize_t len = 0;
   u8* buf = 0;
@@ -105,10 +106,11 @@ int main(int argc, char** argv) {
 
   if(args.tokens) { lex_dump(&lx, &tbuf); }
 
-cleanup:
-  free(lx.line_offsets.data);
-  free(tbuf.data);
-  free(buf);
+  // clang-format off
+  cleanup:
+    free(lx.line_offsets.data);
+    free(tbuf.data);
+    free(buf); // clang-format on
 
   return (int)status;
 }

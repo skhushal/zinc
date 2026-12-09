@@ -67,14 +67,14 @@ znstatus_t zn_parse_args(u32 argc, u8** argv, znargs_t* args) {
     if(cstr_equals(arg, (const u8*)"-h") || cstr_equals(arg, (const u8*)"--help")) {
       args->help = true;
       zn_args_help();
-      return ZNS_EXIT;
+      return ZNS_EARLY_OK;
     }
 
     // -v, --version
     if(cstr_equals(arg, (const u8*)"-v") || cstr_equals(arg, (const u8*)"--version")) {
       args->version = true;
       printf("zinc %s (%s %s)\n", ZN_VERSION_STRING, ZN_GIT_HASH, ZN_BUILD_DATE);
-      return ZNS_EXIT;
+      return ZNS_EARLY_OK;
     }
 
     // -f, --file

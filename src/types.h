@@ -6,7 +6,7 @@
 // zn status code
 typedef enum znstatus_t : u32 {
   ZNS_OK = 0,
-  ZNS_EARLY_OK = 0,
+  ZNS_EARLY_OK,
   ZNS_EXIT,
   ZNS_FILE_OPEN_ERR,
   ZNS_FILE_INVALID_ERR,
