@@ -43,11 +43,11 @@ static znstatus_t read_file(const u8* filepath, u8** buf, usize_t* b_size) {
   return ZNS_OK;
 }
 
-static znstatus_t alloc_tbuf(tokenbuf_t* tbuf) {
+static znstatus_t alloc_tbuf(tokbuf_t* tbuf) {
   u32 cap = ZND_TOKBUF_CAPACITY;
-  token_t* tmp = malloc(sizeof(*tmp) * cap);
+  tok_t* tmp = malloc(sizeof(*tmp) * cap);
   if(!tmp) return ZNS_ALLOC_ERR;
-  *tbuf = (tokenbuf_t){
+  *tbuf = (tokbuf_t){
       .data = tmp,
       .len = 0,
       .cap = cap,
@@ -56,11 +56,11 @@ static znstatus_t alloc_tbuf(tokenbuf_t* tbuf) {
   ;
 }
 
-static znstatus_t alloc_linebuf(line_vec_t* vec) {
+static znstatus_t alloc_linebuf(linebuf_t* vec) {
   u32 cap = ZND_NLBUF_CAPACITY;
   u32* tmp = malloc(sizeof(*tmp) * cap);
   if(!tmp) return ZNS_ALLOC_ERR;
-  *vec = (line_vec_t){
+  *vec = (linebuf_t){
       .data = tmp,
       .len = 0,
       .cap = cap,
@@ -83,7 +83,7 @@ int main(int argc, char** argv) {
   status = read_file((const u8*)file, &buf, &len);
   if(status) goto cleanup;
 
-  tokenbuf_t tbuf = {0};
+  tokbuf_t tbuf = {0};
   lexer_t lx = {0};
 
   lx = (lexer_t){
@@ -91,13 +91,13 @@ int main(int argc, char** argv) {
       .cursor = buf,
       .end = buf + len,
       .filepath = (const u8*)file,
-      .line = {0},
+      .line_offsets = {0},
   };
 
   status = alloc_tbuf(&tbuf);
   if(status) goto cleanup;
 
-  status = alloc_linebuf(&lx.line);
+  status = alloc_linebuf(&lx.line_offsets);
   if(status) goto cleanup;
 
   status = lex(&lx, &tbuf);
@@ -106,7 +106,7 @@ int main(int argc, char** argv) {
   if(args.tokens) { lex_dump(&lx, &tbuf); }
 
 cleanup:
-  free(lx.line.data);
+  free(lx.line_offsets.data);
   free(tbuf.data);
   free(buf);
 

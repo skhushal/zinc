@@ -2,24 +2,24 @@
 #define ZN_LEXER_H
 
 #include "token.h"
-#include "types.h"
 
-typedef struct line_vec_t {
+// linebuf_t { data: *u32, len: u32, cap: u32 }
+typedef struct linebuf_t {
   u32* data;
   u32 len;
   u32 cap;
-} line_vec_t;
+} linebuf_t;
 
-// lexer_t { start: const *u8, cursor: const *u8, end: const *u8, filepath: const *u8, line: { data: *u32; len: u32, cap: u32 } }
+// lexer_t { start: *const u8, cursor: *const u8, end: *const u8, filepath: *const u8, line: linebuf_t }
 typedef struct lexer_t {
   const u8* start;
   const u8* cursor;
   const u8* end;
   const u8* filepath;
-  line_vec_t line; // line-start-offsets vector
+  linebuf_t line_offsets; // line-start-offsets buffer
 } lexer_t;
 
-znstatus_t lex(lexer_t* lx, tokenbuf_t* tbuf);
-void lex_dump(const lexer_t* lx, const tokenbuf_t* tbuf);
+znstatus_t lex(lexer_t* lx, tokbuf_t* tbuf);
+void lex_dump(const lexer_t* lx, const tokbuf_t* tbuf);
 
 #endif

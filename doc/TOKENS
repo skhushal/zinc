@@ -99,7 +99,7 @@ nil nil
 true true
 false false
 undefined undefined
-charl \0
+charl '\0'
 intl 0
 floatl 0.0
 stringl ""

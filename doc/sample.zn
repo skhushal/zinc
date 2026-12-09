@@ -48,7 +48,8 @@ fn main() {
 
   numbers = [10, 20, 30];
 
-  // undefined, only assignable to var (non const binding), results in compiler error on read before write. Uninitialized variables (var and const binding both) are compiler error.
+  // undefined, only assignable to var (non const binding), results in compiler error on read before write.
+  // Uninitialized variables (var and const binding both) are compiler error.
   var n: i64 = 10;
   var result: i64 = fibonacci(n);
   with io.print as log {
