@@ -1,4 +1,4 @@
-#include "include/token.h"
+#include "token.h"
 
 // clang-format off
 #define X_U8(s) ((const u8*)(s))

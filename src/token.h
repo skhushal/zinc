@@ -1,7 +1,7 @@
 #ifndef ZN_TOKEN_H
 #define ZN_TOKEN_H
 
-#include "ztypes.h"
+#include "types.h"
 
 // TOKENDEF = X(NAME, NAME_STRING, LEXEME_STRING, CATEGORY_STRING, LEN_INTEGER)
 #define TOK_LEX_LIST(X)                                                                                                \

@@ -1,4 +1,4 @@
-#include "include/util.h"
+#include "util.h"
 
 #define X_LCASE(c) ((c >= 'A' && c <= 'Z') ? c + 32 : c)
 #define X_VALID_BASE(base) (base == 2 || base == 8 || base == 10 || base == 16)

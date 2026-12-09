@@ -1,7 +1,7 @@
-#include "include/args.h"
-#include "include/lexer.h"
-#include "include/token.h"
-#include "include/ztypes.h"
+#include "args.h"
+#include "lexer.h"
+#include "token.h"
+#include "types.h"
 #include <stdio.h>
 #include <stdlib.h>
 

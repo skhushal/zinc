@@ -1,9 +1,8 @@
-#include "include/lexer.h"
-#include "include/token.h"
-#include "include/util.h"
-#include "include/zn/str.h"
-#include "include/zn/types.h"
-#include "include/ztypes.h"
+#include "lexer.h"
+#include "../libzn/znstr.h"
+#include "token.h"
+#include "types.h"
+#include "util.h"
 #include <stdio.h>
 #include <stdlib.h>
 

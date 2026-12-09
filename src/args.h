@@ -1,7 +1,7 @@
 #ifndef ZN_ARGS_H
 #define ZN_ARGS_H
 
-#include "ztypes.h"
+#include "types.h"
 
 // zn valid arguments
 typedef struct znargs_t {
