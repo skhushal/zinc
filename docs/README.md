@@ -11,11 +11,11 @@ I started this project to get hands-on experience with C, compiler design, low-l
 - **Rich Token Set** - Supports multi-character operators, integer, float, string, and character literals, plus hex/octal/binary numbers with language keywords.
 
 ## Architecture
-- `src/include/types.h` - Fixed-width integer types and status codes.
-- `src/include/token.h` - Token types, flags, and token buffer layouts.
-- `src/include/lexer.h` - Lexer state, cursor logic, and token matching routines.
-- `src/include/config.h` - Compiler configuration and version details.
-- `src/include/args.h` - Command line argument parser.
+- `src/types.h` - Fixed-width integer types and status codes.
+- `src/token.h` - Token types, flags, and token buffer layouts.
+- `src/lexer.h` - Lexer state, cursor logic, and token matching routines.
+- `src/config.h` - Compiler configuration and version details.
+- `src/args.h` - Command line argument parser.
 - `docs/TOKENS` - Token definitions for the lexer.
 - `docs/sample.zn` - Sample source file exercising the lexer token set.
 
