@@ -29,7 +29,7 @@ cd zinc
 # Display available commands and usage information
 ./sh
 
-# Initialize and update Git submodules
+# Initialize and update Git submodules (libzn, ...)
 ./sh sync
 
 # Build in release mode
