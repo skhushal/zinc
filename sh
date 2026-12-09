@@ -163,13 +163,14 @@ build(){
   LDLIBS=""
 
   TEST_SRC="
-    ./src/args.c
-    ./src/lexer.c
-    ./src/main.c
-    ./src/token.c
-    ./src/util.c
-    ./libzn/znstr.c
+    src/args.c
+    src/lexer.c
+    src/main.c
+    src/token.c
+    src/util.c
+    lib/zn/znstr.c
   "
+
   GIT_HASH=$(git diff --quiet && git diff --cached --quiet && git rev-parse --short HEAD || echo "localbuild")
   BUILD_DATE=$(date -I)
 
@@ -197,7 +198,7 @@ test() {
   "$CC" \
     test/lex.c \
     src/util.c \
-    libzn/znstr.c \
+    lib/zn/znstr.c \
     -o testbin
 
   ./testbin

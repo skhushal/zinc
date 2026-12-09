@@ -1,5 +1,5 @@
 #include "args.h"
-#include "../libzn/znstr.h"
+#include "../lib/zn/znstr.h"
 #include "config.h"
 #include "types.h"
 #include <stdio.h>

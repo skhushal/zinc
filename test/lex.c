@@ -1,5 +1,5 @@
-#include "../libzn/znstr.h"
-#include "../libzn/zntypes.h"
+#include "../lib/zn/znstr.h"
+#include "../lib/zn/zntypes.h"
 #include "../src/util.h"
 #include <stdbool.h>
 #include <stdint.h>

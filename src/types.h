@@ -1,7 +1,7 @@
 #ifndef ZN_TYPES_H
 #define ZN_TYPES_H
 
-#include "../libzn/zntypes.h"
+#include "../lib/zn/zntypes.h"
 
 // zn status code
 typedef enum znstatus_t : u32 {

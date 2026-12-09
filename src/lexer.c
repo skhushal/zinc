@@ -1,5 +1,5 @@
 #include "lexer.h"
-#include "../libzn/znstr.h"
+#include "../lib/zn/znstr.h"
 #include "token.h"
 #include "types.h"
 #include "util.h"
