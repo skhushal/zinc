@@ -39,7 +39,7 @@ cd zinc
 ./zinc -h
 
 # Try the sample source
-./zinc -e=tokens -f=docs/sample.zn
+./zinc -e=tokens -f=doc/sample.zn
 ```
 
 ## Contributing
