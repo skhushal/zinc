@@ -7,7 +7,7 @@ usage(){
     "" \
     "Commands:" \
     "  fmt              Format source and header files" \
-    "  test             Compile and run lexer tests"
+    "  test             Compile and run lexer tests" \
     "  build debug      Strict debug compilation" \
     "  build release    Strict optimized compilation"
 }
@@ -140,12 +140,10 @@ build(){
 
   case "$mode" in
     debug)
-      BUILD_NAME="${TARGET}-debug"
       mode_cflags="$DEBUG_CFLAGS"
       mode_ldflags="$DEBUG_LDFLAGS"
       ;;
     release)
-      BUILD_NAME="${TARGET}"
       mode_cflags="$RELEASE_CFLAGS"
       mode_ldflags="$RELEASE_LDFLAGS"
       ;;
@@ -154,6 +152,8 @@ build(){
       exit 1
       ;;
   esac
+
+  BUILD_NAME="${2:-${TARGET}-${mode}}"
 
   LDLIBS=""
 
@@ -214,11 +214,11 @@ case "${1:-}" in
     test
     ;;
   build)
-    [ "$#" -eq 2 ] || {
+    [ "$#" -ge 2 ] && [ "$#" -le 3 ] || {
       usage >&2
       exit 1
     }
-    build "$2"
+    build "$2" "${3:-}"
     ;;
   *)
     usage >&2
