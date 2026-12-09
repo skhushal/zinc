@@ -1,17 +1,18 @@
 #!/usr/bin/env sh
 set -eu
 
-usage() {
+usage(){
   printf '%s\n' \
     "Usage: ./sh <command> [mode]" \
     "" \
     "Commands:" \
     "  fmt              Format source and header files" \
+    "  test             Compile and run lexer tests"
     "  build debug      Strict debug compilation" \
     "  build release    Strict optimized compilation"
 }
 
-fmt() {
+fmt(){
   if ! command -v clang-format >/dev/null 2>&1; then
     echo "error: clang-format not found" >&2
     exit 1
@@ -33,7 +34,7 @@ build(){
   TARGET="zinc"
 
   CFLAGS="
-    -std=c99
+    -std=c23
     -Wall
     -Wextra
     -Werror
@@ -183,6 +184,20 @@ build(){
   echo "[+] $(pwd)/$BUILD_NAME"
 }
 
+test() {
+  CC="clang"
+
+  trap 'rm -f ./testbin' EXIT HUP INT TERM
+
+  "$CC" \
+    test/lex.c \
+    src/util.c \
+    libzn/znstr.c \
+    -o testbin
+
+  ./testbin
+}
+
 case "${1:-}" in
   fmt)
     [ "$#" -eq 1 ] || {
@@ -190,6 +205,13 @@ case "${1:-}" in
       exit 1
     }
     fmt
+    ;;
+  test)
+    [ "$#" -eq 1 ] || {
+      usage >&2
+      exit 1
+    }
+    test
     ;;
   build)
     [ "$#" -eq 2 ] || {

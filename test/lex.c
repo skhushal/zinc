@@ -1,6 +1,6 @@
-#include "include/util.h"
-#include "include/zn/str.h"
-#include "include/zn/types.h"
+#include "../libzn/znstr.h"
+#include "../libzn/zntypes.h"
+#include "../src/util.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
