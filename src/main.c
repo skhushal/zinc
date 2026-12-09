@@ -1,7 +1,7 @@
-#include "include/args.h"
-#include "include/lexer.h"
-#include "include/token.h"
-#include "include/types.h"
+#include "args.h"
+#include "lexer.h"
+#include "token.h"
+#include "types.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -53,6 +53,7 @@ static znstatus_t alloc_tbuf(tokenbuf_t* tbuf) {
       .cap = cap,
   };
   return ZNS_OK;
+  ;
 }
 
 static znstatus_t alloc_linebuf(line_vec_t* vec) {
@@ -102,7 +103,7 @@ int main(int argc, char** argv) {
   status = lex(&lx, &tbuf);
   if(status) goto cleanup;
 
-  if(args.tokens) lex_dump(stdout, &lx, &tbuf);
+  if(args.tokens) { lex_dump(&lx, &tbuf); }
 
 cleanup:
   free(lx.line.data);

@@ -1,23 +1,57 @@
+use std.io as io;
+
+struct Point2D {
+  x: f64,
+  y: f64
+} as point2d_t;
+
+tuple TPoint2D {
+  f64,
+  f64,
+};
+
+tuple TPoint3D { f64, f64, f64 } as tpoint3d_t;
+
+fn point_distance(p1: point2d_t, p2: point2d_t) -> f64 {
+  ((p2.x - p1.x)**2 + (p2.y - p1.y)**2)**(0.5)
+}
+
+fn tpoint_distance(p1: TPoint2D, p2: TPoint2D) -> f64 {
+  return ((p2.0 - p1.0)**2 + (p2.1 - p1.1)**2)**(0.5);
+}
+
 fn fibonacci(n: i64) -> i64 {
-    var a: i64 = 0;
-    var b: i64 = 1;
-    var i: i64 = 0;
-    var next: i64 = 0;
+  var a: i64 = 0;
+  var b: i64 = 1;
+  var i: i64 = 0;
+  var next: i64 = 0;
 
-    loop {
-        if (i >= n) break;
-        next = a + b;
-        a = b;
-        b = next;
-        i += 1;
-    }
+  loop {
+    if (i >= n) break;
+    next = a + b;
+    a = b;
+    b = next;
+    i += 1;
+  }
 
-    return a;
+  return a;
 }
 
 fn main() {
-    var n: i64 = 10;
-    var result: i64 = fibonacci(n);
+  var numbers: [3]i32 = undefined;
+  var points: [10]Point2D = undefined;
+  var matrix: [3][3]f64 = [
+    [1.0, 2.0, 33.4],
+    [3.0, 4.0, 234.4],
+    [-0.1, 18.5, -23.4]
+  ];
 
-    print("fib({n}) = {result}");
+  numbers = [10, 20, 30];
+
+  // undefined, only assignable to var (non const binding), results in compiler error on read before write. Uninitialized variables (var and const binding both) are compiler error.
+  var n: i64 = 10;
+  var result: i64 = fibonacci(n);
+  with io.print as log {
+    log("fib({n}) = {result}");
+  }
 }

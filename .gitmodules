@@ -1,0 +1,3 @@
+[submodule "libzn"]
+	path = libzn
+	url = https://github.com/skhushal/libzn.git

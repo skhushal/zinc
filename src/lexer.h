@@ -3,7 +3,6 @@
 
 #include "token.h"
 #include "types.h"
-#include <stdio.h>
 
 typedef struct line_vec_t {
   u32* data;
@@ -21,6 +20,6 @@ typedef struct lexer_t {
 } lexer_t;
 
 znstatus_t lex(lexer_t* lx, tokenbuf_t* tbuf);
-void lex_dump(FILE* out, const lexer_t* lx, const tokenbuf_t* tbuf);
+void lex_dump(const lexer_t* lx, const tokenbuf_t* tbuf);
 
 #endif

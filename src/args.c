@@ -1,7 +1,7 @@
-#include "include/args.h"
-#include "include/config.h"
-#include "include/types.h"
-#include "include/util.h"
+#include "args.h"
+#include "../libzn/znstr.h"
+#include "config.h"
+#include "types.h"
 #include <stdio.h>
 
 static void zn_args_emit_description() {
@@ -57,36 +57,38 @@ static void zn_parse_args_debug(u32 argc, u8** argv) {
 }
 
 znstatus_t zn_parse_args(u32 argc, u8** argv, znargs_t* args) {
-  zn_parse_args_debug(argc, argv);
+  // zn_parse_args_debug(argc, argv);
+  (void)zn_parse_args_debug;
+
   for(u32 i = 1; i < argc; i++) {
     const u8* arg = (const u8*)argv[i];
 
     // -h, --help
-    if(zn_cstring_equal(arg, (const u8*)"-h") || zn_cstring_equal(arg, (const u8*)"--help")) {
+    if(cstr_equals(arg, (const u8*)"-h") || cstr_equals(arg, (const u8*)"--help")) {
       args->help = true;
       zn_args_help();
       return ZNS_EXIT;
     }
 
     // -v, --version
-    if(zn_cstring_equal(arg, (const u8*)"-v") || zn_cstring_equal(arg, (const u8*)"--version")) {
+    if(cstr_equals(arg, (const u8*)"-v") || cstr_equals(arg, (const u8*)"--version")) {
       args->version = true;
       printf("zinc %s (%s %s)\n", ZN_VERSION_STRING, ZN_GIT_HASH, ZN_BUILD_DATE);
       return ZNS_EXIT;
     }
 
     // -f, --file
-    if(zn_cstring_starts_with(arg, (const u8*)"-f=") || zn_cstring_starts_with(arg, (const u8*)"--file=")) {
-      const u8* value = (zn_cstring_starts_with(arg, (const u8*)"-f=") ? arg + 3 : arg + 7);
+    if(cstr_starts_with(arg, (const u8*)"-f=") || cstr_starts_with(arg, (const u8*)"--file=")) {
+      const u8* value = (cstr_starts_with(arg, (const u8*)"-f=") ? arg + 3 : arg + 7);
       args->filepath = value;
       continue;
     }
 
     // -e, --emit
-    if(zn_cstring_starts_with(arg, (const u8*)"-e=") || zn_cstring_starts_with(arg, (const u8*)"--emit=")) {
-      const u8* value = (zn_cstring_starts_with(arg, (const u8*)"-e=") ? arg + 3 : arg + 7);
+    if(cstr_starts_with(arg, (const u8*)"-e=") || cstr_starts_with(arg, (const u8*)"--emit=")) {
+      const u8* value = (cstr_starts_with(arg, (const u8*)"-e=") ? arg + 3 : arg + 7);
 
-      if(zn_cstring_equal(value, (const u8*)"tokens")) {
+      if(cstr_equals(value, (const u8*)"tokens")) {
         args->tokens = true;
         continue;
       }
