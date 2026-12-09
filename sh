@@ -153,7 +153,11 @@ build(){
       ;;
   esac
 
-  BUILD_NAME="${2:-${TARGET}-${mode}}"
+  if [ "$mode" = "release" ]; then
+    BUILD_NAME="${2:-${TARGET}}"
+  else
+    BUILD_NAME="${2:-${TARGET}-${mode}}"
+  fi
 
   LDLIBS=""
 
@@ -199,6 +203,10 @@ test() {
 }
 
 case "${1:-}" in
+  sync)
+    # git clone --recurse-submodules https://github.com/skhushal/zinc
+    git submodule update --init --recursive
+  ;;
   fmt)
     [ "$#" -eq 1 ] || {
       usage >&2
