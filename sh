@@ -162,7 +162,7 @@ build(){
 
   LDLIBS=""
 
-  TEST_SRC="
+  SRC="
     src/args.c
     src/lexer.c
     src/main.c
@@ -181,7 +181,7 @@ build(){
     -DZN_BUILD_DATE="\"$BUILD_DATE\"" \
     $WARNINGS \
     $mode_cflags \
-    $TEST_SRC \
+    $SRC \
     $LDFLAGS \
     $mode_ldflags \
     $LDLIBS \
